@@ -145,7 +145,7 @@ const SUBJ=[
 {id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
 const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"]]};
 function subjects(){const known=new Set(["dept"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
-const out=SUBJ.filter(s=>s.g.some(x=>chIdx(x[0]).length||uIdx(x[0]).length));
+const out=SUBJ.slice(); /* তালিকার সব বিষয় সবসময় দেখায়; ডেটা না থাকলে "শীঘ্রই আসছে" */
 const oth=[...new Set(CH.map((_,i)=>chGroup(i)).concat(UNITS.map(uG)))].filter(g=>!known.has(g));
 if(oth.length)out.push({id:"oth",ic:"📚",t:["অন্যান্য","Other"],g:oth.map(g=>[g,[g,g]]),nt:["নোট","Notes"]});
 return out}
