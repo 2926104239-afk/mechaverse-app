@@ -28,6 +28,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Hind Siliguri",Roboto,Ari
 .btn{display:inline-block;padding:13px 22px;border-radius:14px;background:var(--pr);color:#fff;text-decoration:none;font-weight:700;margin:5px}
 .btn.g{background:transparent;border:1.5px solid #8f95c9;color:#fff}
 section{padding:26px 0 4px}h2{margin:0 0 12px;font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}.chip small{color:var(--mu);font-weight:500;margin-left:6px}.chip.soon{opacity:.65}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 15px}.c b{display:block;margin-bottom:2px}.c span{color:var(--mu);font-size:14px}
 .st{counter-reset:s}.st .c{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}.st .c:before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--pr);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -47,13 +48,14 @@ footer{margin-top:30px;padding:22px 0;border-top:1px solid var(--bd);color:var(-
 </div></div>
 <div class="w">
 <section><h2>অ্যাপে যা আছে</h2><div class="g2">
-<div class="c"><b>📖 পড়াশোনা</b><span>ডিপার্টমেন্ট ও ইংলিশ অধ্যায় ভিত্তিক <b style="display:inline" data-s="mcq">৩৫০০+</b> MCQ, উত্তর ও ব্যাখ্যাসহ।</span></div>
+<div class="c"><b>📖 পড়াশোনা</b><span>ডিপার্টমেন্ট ও নন-ডিপার্টমেন্ট বিষয় ও অধ্যায় ভিত্তিক <b style="display:inline" data-s="mcq">৩৫০০+</b> MCQ, উত্তর ও ব্যাখ্যাসহ।</span></div>
 <div class="c"><b>🎤 ভাইভা প্রস্তুতি</b><span><b style="display:inline" data-s="viva">২০০</b>টি ভাইভা প্রশ্ন, উত্তর ও পরের সম্ভাব্য প্রশ্নসহ। ভাইভা বোর্ডের মতো পরীক্ষাও দেওয়া যায়।</span></div>
 <div class="c"><b>📐 এককের ধারণা</b><span>মৌলিক থেকে যৌগিক রাশি, একক রূপান্তর ও মাত্রা বিশ্লেষণ।</span></div>
 <div class="c"><b>🏛️ BCS Question Bank</b><span>১০ম–৫০তম বিসিএস প্রিলিমিনারি, <b style="display:inline" data-s="bcs">৫২০০+</b> প্রশ্ন, বিভাগ অনুযায়ী খোঁজার সুবিধা।</span></div>
 <div class="c"><b>📝 প্রিলি মডেল টেস্ট</b><span>সময়, নম্বর ও নেগেটিভ মার্কিং নিজের মতো ঠিক করে পরীক্ষা দিন।</span></div>
 <div class="c"><b>🔍 সার্চ ও ভাষা বদল</b><span>প্রশ্ন খুঁজুন, শব্দ সিলেক্ট করে সার্চ করুন, বাংলা ও ইংরেজি বেছে নিন।</span></div>
 </div></section>
+<section><h2>বিষয়সমূহ</h2><div class="chips" id="subs"></div><p style="color:var(--mu);font-size:14px">নতুন বিষয় যোগ হলে এখানে নিজে থেকেই দেখা যাবে।</p></section>
 <section><h2>কীভাবে শুরু করবেন</h2><div class="st">
 <div class="c"><div><b>অ্যাপ ইনস্টল করুন বা ব্রাউজারে খুলুন</b><span>APK ডাউনলোড করে ইনস্টল করুন (প্রয়োজনে ফোনের সেটিংসে "এই উৎস থেকে ইনস্টল করার অনুমতি" দিন), অথবা সরাসরি ব্রাউজারে খুলুন।</span></div></div>
 <div class="c"><div><b>প্রবেশের অনুরোধ পাঠান</b><span>আপনার নাম ও ফোন নম্বর দিন।</span></div></div>
@@ -75,6 +77,22 @@ if(APK_URL){var a=document.getElementById("apk");a.href=APK_URL;a.style.display=
 
 // প্রশ্নের সংখ্যা সার্ভার থেকে স্বয়ংক্রিয়ভাবে আসে (শুধু সংখ্যা, কোনো প্রশ্ন নয়)। আনা না গেলে ওপরের লেখাই থাকে।
 var API="https://script.google.com/macros/s/AKfycbyccCrYpZvexzHcwLzHgNui7FyLHjMIFINXx3vaBm-IgpiJdyz95a1Qw1hrksdJif5R/exec";
+var SUBJECTS=[["বিসিএস","bcs"],["ডিপার্টমেন্ট",["dept"]],["ইংলিশ",["eng"]],["বাংলা",["bn1","bn2"]],["গণিত",["math"]],["সাধারণ জ্ঞান",["gk_bd","gk_int"]]];
+function bnd(n){return String(n).replace(/\d/g,function(d){return"০১২৩৪৫৬৭৮৯"[d]})}
+function chip(name,badge,soon){return '<span class="chip'+(soon?' soon':'')+'">'+name+(badge?'<small>'+badge+'</small>':'')+'</span>'}
+function drawSubs(s){
+  var el=document.getElementById("subs");if(!el)return;
+  var g=s&&s.groups||{},used={},h="";
+  SUBJECTS.forEach(function(x){
+    var q=0;
+    if(x[1]==="bcs"){q=s?s.bcs:0}
+    else{x[1].forEach(function(k){used[k]=1;if(g[k])q+=g[k].q})}
+    h+=chip(x[0],s?(q>0?bnd(q)+"টি":"শীঘ্রই"):"",s&&q<=0);
+  });
+  Object.keys(g).forEach(function(k){if(!used[k]&&g[k].q>0)h+=chip(k.replace(/_/g," "),bnd(g[k].q)+"টি",false)});
+  el.innerHTML=h;
+}
+drawSubs(null);
 (function(){
   function bn(n){return String(n).replace(/\d/g,function(d){return"০১২৩৪৫৬৭৮৯"[d]})}
   function round(n){return n>=1000?bn(Math.floor(n/100)*100)+"+":(n>=100?bn(Math.floor(n/10)*10)+"+":bn(n))}
@@ -84,6 +102,7 @@ var API="https://script.google.com/macros/s/AKfycbyccCrYpZvexzHcwLzHgNui7FyLHjMI
     if(s.mcq>0)put("mcq",round(s.mcq));
     if(s.viva>0)put("viva",bn(s.viva));
     if(s.bcs>0)put("bcs",round(s.bcs));
+    drawSubs(s);
   }).catch(function(){})}catch(e){}
 })();
 </script>
