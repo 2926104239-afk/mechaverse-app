@@ -47,7 +47,7 @@ select{width:100%;margin-top:6px;padding:11px;border-radius:12px;border:1px soli
 main{padding-bottom:96px}
 #nb{display:none;position:fixed;left:0;right:0;bottom:0;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);z-index:9}
 #nb button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-weight:700}
-.tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:16px}.tabs button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-weight:700;font-size:12.5px;line-height:1.25;padding:8px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.tabs button.on{background:var(--pr);color:#fff}.tabs .ti{font-size:18px}.sub{display:flex;gap:8px;margin:0 0 12px}.sub button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}.sub button.on{border-color:var(--pr);color:var(--pr);box-shadow:inset 0 0 0 1px var(--pr)}.grp{margin:12px 2px 6px;font-weight:700;color:var(--mu);font-size:14px}
+.tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:16px}.tabs button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-weight:700;font-size:12.5px;line-height:1.25;padding:8px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.tabs button.on{background:var(--pr);color:#fff}.tabs .ti{font-size:18px}.sub{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.sub::-webkit-scrollbar{display:none}.sub button{flex:1 0 auto;white-space:nowrap;padding:9px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}.sub button.on{border-color:var(--pr);color:var(--pr);box-shadow:inset 0 0 0 1px var(--pr)}.grp{margin:12px 2px 6px;font-weight:700;color:var(--mu);font-size:14px}
 .mn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px 16px;margin-bottom:12px;border-radius:16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
 .mn:disabled{opacity:.5}.mn b{display:block;font-size:18px}.mn small{color:var(--mu);font-size:13px}
 .mn .mi{font-size:28px;min-width:40px;text-align:center}.mn.ch{padding:13px 14px}.mn.ch .mi{font-size:18px;font-weight:800;color:var(--pr);background:rgba(91,75,213,.12);border-radius:10px;padding:6px 0}.mn.ch b{font-size:16px}
@@ -95,10 +95,61 @@ let LANG="bn";try{LANG=localStorage.getItem("mv_lang")||"bn"}catch(e){}
 const L=(b,e)=>LANG==="en"?e:b;
 const bn=n=>LANG==="en"?String(n):String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]).replace("-","−");
 let CH=[],Q=[],VIVA=[],VIVA_CATS=[],UNITS=[],BCS=[],BCS_SECS=[],CHG=[];
+/* ---- লেজি লোড: শুরুতে শুধু হালকা তালিকা (meta); প্রশ্ন লাগলে তখন ওই অংশটুকু আনা হয় ---- */
+let MF=null,CHN=[],BCSN=[],BCSTOT=0,VCN={},LOADED={},PEND={},LEGACY=false;
+const chN=i=>CHN[i]||0,bcsN=i=>BCSN[i]||0,vcN=i=>VCN[VIVA_CATS[i]]||0;
+const IDBP=new Promise(res=>{try{const r=indexedDB.open("mv_cache",1);r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}});
+const cget=k=>IDBP.then(db=>db?new Promise(res=>{try{const q=db.transaction("p").objectStore("p").get(k);q.onsuccess=()=>res(q.result===undefined?null:q.result);q.onerror=()=>res(null)}catch(e){res(null)}}):null);
+const cset=(k,v)=>IDBP.then(db=>{if(db)try{db.transaction("p","readwrite").objectStore("p").put(v,k)}catch(e){}});
+const cclear=()=>IDBP.then(db=>{if(db)try{db.transaction("p","readwrite").objectStore("p").clear()}catch(e){}});
+const cprune=valid=>IDBP.then(db=>{if(!db)return;try{const st=db.transaction("p","readwrite").objectStore("p"),rq=st.openKeyCursor();rq.onsuccess=()=>{const c=rq.result;if(c){if(!valid.has(c.key))st.delete(c.key);c.continue()}}}catch(e){}});
+function dropData(){CH=[];CHG=[];Q=[];VIVA=[];VIVA_CATS=[];UNITS=[];BCS=[];BCS_SECS=[];MF=null;CHN=[];BCSN=[];BCSTOT=0;VCN={};LOADED={};PEND={};LEGACY=false;cclear()}
+const pKey=(e,k)=>[e.f,k,e.v,e.ch0,e.bs0].join("|");
+function setMeta(m){dropDataKeep();MF=m;CH=m.CH;CHG=m.CHG;CHN=m.CHN;VIVA_CATS=m.VIVA_CATS;VCN=m.VCN||{};BCS_SECS=m.BCS_SECS;BCSN=m.BCSN;BCSTOT=BCSN.reduce((a,b)=>a+b,0);UNITS=m.UNITS.map(u=>Object.assign({},u));
+const ok=new Set();m.files.forEach(e=>["Q","VIVA","UNITS","BCS"].forEach(k=>ok.add(pKey(e,k))));cprune(ok)}
+function dropDataKeep(){Q=[];VIVA=[];BCS=[];LOADED={};PEND={};LEGACY=false}
+function setLegacy(d){CH=d.CH;CHG=d.CHG||[];Q=d.Q;VIVA=d.VIVA;VIVA_CATS=d.VIVA_CATS;UNITS=d.UNITS||[];BCS=d.BCS||[];BCS_SECS=d.BCS_SECS||[];
+CHN=CH.map(()=>0);Q.forEach(q=>{CHN[q[0]]=(CHN[q[0]]||0)+1});BCSN=BCS_SECS.map(()=>0);BCS.forEach(q=>{BCSN[q[0]]=(BCSN[q[0]]||0)+1});BCSTOT=BCS.length;VCN={};VIVA.forEach(v=>{VCN[v.cat]=(VCN[v.cat]||0)+1});LEGACY=true;MF={files:[]}}
+const KEYF={Q:"q",VIVA:"vi",UNITS:"u",BCS:"b"};
+const P_ALL=k=>LEGACY||!MF?[]:MF.files.filter(e=>e[KEYF[k]]).map(e=>({e,k}));
+const P_Q=c=>LEGACY||!MF?[]:MF.files.filter(e=>c>=e.ch0&&c<e.ch0+e.nc).map(e=>({e,k:"Q"}));
+const P_U=i=>LEGACY||!MF?[]:MF.files.filter(e=>i>=e.u0&&i<e.u0+e.nu).map(e=>({e,k:"UNITS"}));
+const missing=P=>P.filter(p=>!LOADED[p.e.f+"|"+p.k]);
+function applyPart(e,k,d){const id=e.f+"|"+k;if(LOADED[id])return;
+if(k==="Q"){for(let i=0;i<d.length;i++)Q.push(d[i])}
+else if(k==="BCS"){for(let i=0;i<d.length;i++)BCS.push(d[i])}
+else if(k==="VIVA"){for(let i=0;i<d.length;i++)VIVA.push(d[i])}
+else if(k==="UNITS"){d.forEach((u,j)=>{const t=UNITS[e.u0+j];if(t)Object.assign(t,u)})}
+LOADED[id]=true}
+async function fetchPart(p){const e=p.e,key=pKey(e,p.k);let d=await cget(key);
+if(d===null){const r=await call({action:"part",token:store.get("mv_tok"),f:e.f,k:p.k});
+if(!r.ok){const er=new Error(r.err||"error");if(r.err==="session")er.session=1;throw er}
+d=r.d;cset(key,d)}
+applyPart(e,p.k,d)}
+function ensure(P){return Promise.all(P.map(p=>{const id=p.e.f+"|"+p.k;if(LOADED[id])return 0;return PEND[id]||(PEND[id]=fetchPart(p).finally(()=>{delete PEND[id]}))}))}
+function loadFail(e,retry){if(e&&e.session){store.del("mv_tok");store.del("mv_exp");dropData();loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."));return}
+show(`<div class="card"><p>${esc(e&&e.message&&!/fetch|network|json/i.test(e.message)?e.message:NET())}.</p><button class="btn" id="rt">${L("আবার চেষ্টা করুন","Try again")}</button></div>`,menu);$("rt").onclick=retry}
+function need(P,go){const m=missing(P);if(!m.length)return false;
+busy(L("প্রশ্ন লোড হচ্ছে... (প্রথমবার একটু সময় লাগতে পারে)","Loading questions... (the first time may take a moment)"));
+ensure(m).then(()=>go(),e=>loadFail(e,()=>{if(!need(P,go))go()}));return true}
+const loadCard=()=>`<div class="card" style="text-align:center;padding:30px 14px">${L("প্রশ্ন লোড হচ্ছে... (প্রথমবার একটু সময় লাগতে পারে)","Loading questions... (the first time may take a moment)")}</div>`;
 /* অধ্যায়ের গ্রুপ: ডেটায় CHG ("dept"/"eng") থাকলে সেটি, নইলে নাম ইংরেজি অক্ষরে শুরু হলে "eng", অন্যথায় "dept" */
 const chGroup=i=>CHG[i]||(/^[A-Za-z]/.test(String(CH[i]||"").trim())?"eng":"dept");
 const uG=u=>u.g||(/^[A-Za-z]/.test(String(u.title||"").trim())?"eng":"dept");
 const uIdx=g=>UNITS.map((_,i)=>i).filter(i=>uG(UNITS[i])===g);
+/* ---- বিষয়ের তালিকা: নতুন বিষয় যোগ করতে শুধু এখানে এক লাইন; ডেটায় অধ্যায়ের CHG মান এই g-এর সঙ্গে মিললেই সাব-ট্যাব নিজে আসে ---- */
+const SUBJ=[
+{id:"eng",ic:"🔤",t:["ইংলিশ","English"],g:[["eng"]],nt:["ব্যাকরণ নোট","Grammar notes"]},
+{id:"bn",ic:"📕",t:["বাংলা","Bangla"],g:[["bn1",["১ম পত্র","Paper 1"]],["bn2",["২য় পত্র","Paper 2"]]],nt:["নোট","Notes"]},
+{id:"math",ic:"🧮",t:["গণিত","Math"],g:[["math"]],nt:["নোট","Notes"]},
+{id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
+const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"]]};
+function subjects(){const known=new Set(["dept"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
+const out=SUBJ.filter(s=>s.g.some(x=>chIdx(x[0]).length||uIdx(x[0]).length));
+const oth=[...new Set(CH.map((_,i)=>chGroup(i)).concat(UNITS.map(uG)))].filter(g=>!known.has(g));
+if(oth.length)out.push({id:"oth",ic:"📚",t:["অন্যান্য","Other"],g:oth.map(g=>[g,[g,g]]),nt:["নোট","Notes"]});
+return out}
+const subjOfGroup=g=>[DEPT].concat(SUBJ).find(s=>s.g.some(x=>x[0]===g))||{id:"oth"};
 const chIdx=g=>CH.map((_,i)=>i).filter(i=>chGroup(i)===g);
 let TAB="";try{TAB=localStorage.getItem("mv_tab")||""}catch(e){}
 const SUBS=(()=>{const d={nd:"bcs",dp:"mcq",ex:"pre"};try{return Object.assign(d,JSON.parse(localStorage.getItem("mv_subs")||"{}"))}catch(e){return d}})();
@@ -107,8 +158,10 @@ let S={},CUR=null,POS=null;
 function dk(){const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"}
 function applyLang(){document.documentElement.lang=LANG==="en"?"en":"bn";$("lg").textContent=LANG==="en"?"বাংলা":"EN";$("lo").setAttribute("aria-label",L("বের হন","Log out"));$("nbB").textContent=L("← পিছনে","← Back");$("nbH").textContent=L("🏠 হোম","🏠 Home")}
 function toggleLang(){LANG=LANG==="en"?"bn":"en";try{localStorage.setItem("mv_lang",LANG)}catch(e){}applyLang();if(CUR)CUR()}
-function chapList(){const gs=[["dept",L("ডিপার্টমেন্ট","Department")],["eng",L("ইংলিশ","English")]].filter(x=>chIdx(x[0]).length);
-return gs.map(([g,t])=>(gs.length>1?`<div class="grp">${t}</div>`:"")+chIdx(g).map((i,k)=>{const c=CH[i],n=Q.filter(q=>q[0]==i).length;return `<label class="row" style="${n?"":"opacity:.5"}"><input type="checkbox" class="ck" value="${i}" ${n?"":"disabled"}><span>${L("অধ্যায়","Chapter")} ${bn(k+1)}: ${c}</span><b>${n?bn(n)+L("টি","")+"":L("শীঘ্রই","Soon")}</b></label>`}).join("")).join("")}
+function chapList(){const sbs=[DEPT].concat(subjects()).filter(sb=>sb.g.some(x=>chIdx(x[0]).length));
+const row=(i,k)=>{const c=CH[i],n=chN(i);return `<label class="row" style="${n?"":"opacity:.5"}"><input type="checkbox" class="ck" value="${i}" ${n?"":"disabled"}><span>${L("অধ্যায়","Chapter")} ${bn(k+1)}: ${c}</span><b>${n?bn(n)+L("টি",""):L("শীঘ্রই","Soon")}</b></label>`};
+return sbs.map(sb=>{const gs=sb.g.filter(x=>chIdx(x[0]).length);
+return (sbs.length>1?`<div class="grp">${L(...sb.t)}</div>`:"")+gs.map(x=>(gs.length>1?`<div class="grp" style="font-weight:600;margin-left:8px">${L(...x[1])}</div>`:"")+chIdx(x[0]).map(row).join("")).join("")}).join("")}
 function picked(){return[...document.querySelectorAll(".ck:checked")].map(e=>+e.value)}
 function all(){const c=[...document.querySelectorAll(".ck")],on=c.some(e=>!e.checked);c.forEach(e=>e.checked=on)}
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
@@ -127,18 +180,19 @@ function goHome(){if(S.running&&!confirm(L("পরীক্ষা ছেড়�
 function splash(){CUR=splash;clearInterval(S.t);show(`<div class="splash"><div class="sp1">Welcome to</div><div class="sp2">BAKIR's Mechaverse</div><small>Mechanical Engineering | Power Engineering</small></div>`,null);setTimeout(()=>{if(document.querySelector(".splash"))menu()},1800)}
 function menu(){CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
 const T=["nd","dp","vv","ex"].includes(TAB)?TAB:"dp";
-const defs={nd:[["bcs","🏛️","BCS"],["eng","🔤",L("ইংলিশ","English")]],dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
+const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
 const tb=(k,ic,t)=>`<button class="${T===k?"on":""}" onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}</button>`;
 let s=SUBS[T],sub="";
 if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">${defs[T].map(x=>`<button class="${s===x[0]?"on":""}" onclick="setSub('${x[0]}')">${x[1]} ${x[2]}</button>`).join("")}</div>`}
-const key=defs[T]?s:"vv";
-const B={bcs:()=>BCS.length?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,eng:()=>studyBody("eng"),mcq:()=>studyBody("dept"),unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:vivaBody}[key];
+const key=defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
+const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<div class="hero"><h2 style="margin:0 0 4px">BAKIR's Mechaverse</h2><small>${L("কী করতে চান?","What would you like to do?")}</small></div>
 <div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
-if(key==="bcs"&&BCS.length)bcsRender(1);if(key==="vv")renderViva()}
+if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
+else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva()}}
 function openTab(t,s){TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
 function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
-function study(g){g==="eng"?openTab("nd","eng"):openTab("dp","mcq")}
+function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
 function units(){openTab("dp","unit")}
 function vivaHome(){openTab("vv")}
 function bcsHome(){openTab("nd","bcs")}
@@ -147,13 +201,14 @@ function examSetup(){openTab("ex","pre")}
 function vexamBody(){return `<p class="viva-note" style="margin:0 2px 10px">${L("ভাইভা বোর্ডে যেভাবে প্রশ্ন করা হয়, সেভাবে একের পর এক প্রশ্ন আসবে। উত্তর বলুন, তারপর নমুনা উত্তর দেখে নিজেকে মূল্যায়ন করুন।","Questions come one after another, like a viva board. Give your answer, then check the sample answer and rate yourself.")}</p>
 <div class="grid"><div class="card"><label class="f">🎤 ${L("প্রশ্নের সংখ্যা","Number of questions")}<select id="vxn">${[5,10,20,30,50,100].map(m=>`<option value="${m}" ${m==10?"selected":""}>${bn(m)}${L("টি","")}</option>`).join("")}<option value="all">${L("সবগুলো","All")}</option></select></label></div>
 <div class="card"><label class="f">⏰ ${L("প্রতি প্রশ্নে সময়","Time per question")}<select id="vxt"><option value="0">${L("সময়সীমা নেই","No limit")}</option>${[30,60,90,120].map(m=>`<option value="${m}">${bn(m)} ${L("সেকেন্ড","sec")}</option>`).join("")}</select></label></div></div>
-<div class="card"><div class="top"><span>${L("বিভাগসমূহ","Categories")}</span><a href="#" onclick="all();return false" style="color:var(--pr)">${L("সব নির্বাচন","Select all")}</a></div>${VIVA_CATS.map((c,i)=>{const k=VIVA.filter(x=>VIVA_CATS.indexOf(x.cat)===i).length;return `<label class="row" style="${k?"":"opacity:.5"}"><input type="checkbox" class="ck" value="${i}" ${k?"checked":"disabled"}><span>${c}</span><b>${bn(k)}${L("টি","")}</b></label>`}).join("")}</div>
+<div class="card"><div class="top"><span>${L("বিভাগসমূহ","Categories")}</span><a href="#" onclick="all();return false" style="color:var(--pr)">${L("সব নির্বাচন","Select all")}</a></div>${VIVA_CATS.map((c,i)=>{const k=vcN(i);return `<label class="row" style="${k?"":"opacity:.5"}"><input type="checkbox" class="ck" value="${i}" ${k?"checked":"disabled"}><span>${c}</span><b>${bn(k)}${L("টি","")}</b></label>`}).join("")}</div>
 <div class="card"><label class="row" style="border:0"><input type="checkbox" id="vxs" checked><span>${L("প্রশ্ন এলোমেলো ক্রমে আসুক","Ask in random order")}</span></label></div>
 <button class="btn" onclick="vexamStart()">${L("ভাইভা শুরু করুন","Start viva")}</button>`}
 function vexamStart(){const cs=picked();if(!cs.length)return alert(L("অন্তত একটি বিভাগ নির্বাচন করুন","Select at least one category"));
-let l=VIVA.filter(x=>cs.includes(VIVA_CATS.indexOf(x.cat)));if($("vxs").checked)l=shuf(l);const n=$("vxn").value;if(n!=="all")l=l.slice(0,+n);
-if(!l.length)return alert(L("এই বিভাগে প্রশ্ন নেই","No questions in these categories"));
-clearInterval(S.t);S={viva:true,vv:l,va:l.map(()=>-1),sh:l.map(()=>false),i:0,seen:1,lq:-1,per:+$("vxt").value,left:0,running:true};vexamQ()}
+const cfg={cs,sh:$("vxs").checked,n:$("vxn").value,per:+$("vxt").value};const go=()=>vexamRun(cfg);if(need(P_ALL("VIVA"),go))return;go()}
+function vexamRun(c){let l=VIVA.filter(x=>c.cs.includes(VIVA_CATS.indexOf(x.cat)));if(c.sh)l=shuf(l);if(c.n!=="all")l=l.slice(0,+c.n);
+if(!l.length){alert(L("এই বিভাগে প্রশ্ন নেই","No questions in these categories"));return menu()}
+clearInterval(S.t);S={viva:true,vv:l,va:l.map(()=>-1),sh:l.map(()=>false),i:0,seen:1,lq:-1,per:c.per,left:0,running:true};vexamQ()}
 function vxTick(){const e=$("vxT");if(e)e.textContent=bn(String(Math.floor(S.left/60)).padStart(2,"0"))+":"+bn(String(S.left%60).padStart(2,"0"))}
 function vexamQ(){CUR=vexamQ;POS=["menu"];clearInterval(S.t);const j=S.i,x=S.vv[j],T=S.vv.length;S.seen=Math.max(S.seen,j+1);
 if(S.lq!==j){S.lq=j;S.left=S.per}
@@ -228,21 +283,29 @@ if(r.ok){show(`<div class="card" style="text-align:center;padding:28px 14px"><di
 else if(r.err==="session"){store.del("mv_tok");store.del("mv_exp");loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."))}
 else reportPage(r.err||L("পাঠানো যায়নি","Could not send"))}
 catch(e){reportPage(NET())}}
-function studyBody(g){const ix=chIdx(g),nt=g==="eng"&&uIdx(g).length?`<div class="grp">📘 ${g==="eng"?L("ব্যাকরণ নোট","Grammar notes"):L("নোট","Notes")}</div>`+unitsBody(g).replace(/^<p class="viva-note"[^>]*>.*?<\/p>/,"")+`<div class="grp">📝 ${L("MCQ অনুশীলন","MCQ practice")}</div>`:"";if(!ix.length&&nt)return nt;if(!ix.length)return `<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`;
-return `<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>${nt}${ix.map((i,k)=>{const c=CH[i],n=Q.filter(q=>q[0]==i).length;return `<button class="mn ch" ${n?`onclick="readCh(${i})"`:"disabled"}><span class="mi">${bn(k+1)}</span><span><b>${c}</b><small>${n?bn(n)+L("টি প্রশ্ন"," questions"):L("শীঘ্রই আসছে","Coming soon")}</small></span></button>`}).join("")}`}
+const unitBtn=i=>{const u=UNITS[i];return `<button class="mn ch" onclick="readUnit(${i})"><span class="mi">${bn(u.n)}</span><span><b>${u.title}</b></span></button>`};
+const chBtn=(i,k)=>{const c=CH[i],n=chN(i);return `<button class="mn ch" ${n?`onclick="readCh(${i})"`:"disabled"}><span class="mi">${bn(k+1)}</span><span><b>${c}</b><small>${n?bn(n)+L("টি প্রশ্ন"," questions"):L("শীঘ্রই আসছে","Coming soon")}</small></span></button>`};
+function studyBody(sid){const sb=sid==="mcq"?DEPT:subjects().find(x=>x.id===sid);
+const soon=`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`;if(!sb)return soon;
+const gs=sb.g.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?[]:sb.g.flatMap(x=>uIdx(x[0]));
+if(!gs.length&&!nts.length)return soon;
+let h=`<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>`;
+if(nts.length)h+=`<div class="grp">📘 ${L(...sb.nt)}</div>`+nts.map(unitBtn).join("")+(gs.length?`<div class="grp">📝 ${L("MCQ অনুশীলন","MCQ practice")}</div>`:"");
+gs.forEach(x=>{if(gs.length>1)h+=`<div class="grp">${L(...x[1])}</div>`;h+=chIdx(x[0]).map(chBtn).join("")});
+return h}
 let SS={c:-1,mode:"p",ans:{}};
 function stCard(i,n){const x=Q[i],a=SS.ans[i],sh=SS.mode=="a"||a!==undefined;
 return`<div class="card bq" id="sc${i}" data-n="${n}"><b>${bn(n)}. ${mx(x[1],1)}</b>${x[2].map((o,k)=>`<button class="opt ${sh?(k==x[3]?"ok":k==a?"no":""):""}" onclick="stAns(${i},${k})">${OL()[k]}. ${mx(o,1)}${sh&&k==x[3]?" ✓":sh&&k==a?" ✗":""}</button>`).join("")}${sh&&x[4]?`<div class="exp">💡 ${mx(x[4],1)}</div>`:""}</div>`}
 function stAns(i,k){if(SS.ans[i]!==undefined||SS.mode=="a")return;SS.ans[i]=k;const e=$("sc"+i);if(e)e.outerHTML=stCard(i,+e.dataset.n)}
 function stRender(){const ids=[];Q.forEach((x,i)=>{if(x[0]==SS.c)ids.push(i)});$("stList").innerHTML=ids.map((i,k)=>stCard(i,k+1)).join("")}
-function readCh(c){CUR=()=>readCh(c);POS=["readCh",c];if(SS.c!=c)SS={c:c,mode:"p",ans:{}};
+function readCh(c){if(need(P_Q(c),()=>readCh(c)))return;CUR=()=>readCh(c);POS=["readCh",c];if(SS.c!=c)SS={c:c,mode:"p",ans:{}};
 show(`<h3 style="margin:6px 0 10px">${CH[c]}</h3><div class="card"><div class="viva-note" style="margin-bottom:4px">${L("কোনো অপশনে চাপ দিলে সঠিক উত্তর ও ব্যাখ্যা দেখা যাবে। চেকবক্সে টিক দিলে সবগুলো একসাথে দেখা যাবে","Tap an option to see its answer and explanation, or tick the box to reveal all")}</div><label class="row" style="border:0"><input type="checkbox" id="stM" ${SS.mode=="a"?"checked":""} onchange="SS.mode=this.checked?'a':'p';stRender()"><span>${L("সব উত্তর ও ব্যাখ্যা একসাথে দেখান","Show all answers and explanations")}</span></label></div><div id="stList"></div>`,()=>study(chGroup(c)));stRender()}
 const kx=s=>{const rd=(t,d)=>{try{if(window.katex)return katex.renderToString(t,{throwOnError:false,strict:false,displayMode:d})}catch(e){}return esc(t)};return s.replace(/\$\$([\s\S]+?)\$\$/g,(_,t)=>rd(t,true)).replace(/\$([^$\n]+?)\$/g,(_,t)=>rd(t,false))};
 function unitsBody(g){g=g||"dept";return `<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিয়ে পড়ুন","Tap a chapter to read")}</p>${uIdx(g).map(i=>{const u=UNITS[i];return `<button class="mn ch" onclick="readUnit(${i})"><span class="mi">${bn(u.n)}</span><span><b>${u.title}</b></span></button>`}).join("")}`}
-function readUnit(i){CUR=()=>readUnit(i);POS=["readUnit",i];const u=UNITS[i];if(!u)return units();
+function readUnit(i){if(need(P_U(i),()=>readUnit(i)))return;CUR=()=>readUnit(i);POS=["readUnit",i];const u=UNITS[i];if(!u)return units();
 const g=uG(u),ix=uIdx(g),k=ix.indexOf(i),pv=k>0?ix[k-1]:-1,nx=k<ix.length-1?ix[k+1]:-1;
 show(`<h3 style="margin:6px 0 4px">${u.tag}: ${u.title}</h3><div class="card u">${kx(u.h)}</div>
-<div class="nav">${pv>=0?`<button class="btn g" onclick="readUnit(${pv})">${L("← আগের অধ্যায়","← Previous")}</button>`:""}${nx>=0?`<button class="btn" onclick="readUnit(${nx})">${L("পরের অধ্যায় →","Next →")}</button>`:""}</div>`,g==="eng"?(()=>study("eng")):units)}
+<div class="nav">${pv>=0?`<button class="btn g" onclick="readUnit(${pv})">${L("← আগের অধ্যায়","← Previous")}</button>`:""}${nx>=0?`<button class="btn" onclick="readUnit(${nx})">${L("পরের অধ্যায় →","Next →")}</button>`:""}</div>`,g==="dept"?units:(()=>study(g)))}
 function vivaBody(){return `<p class="viva-note" style="margin:0 2px 10px">${L("প্রশ্নে চাপ দিয়ে উত্তর ও পরের সম্ভাব্য প্রশ্ন দেখুন","Tap a question to see the answer and possible next questions")}</p><div class="card"><p class="viva-note">${L("এগুলো নমুনা উত্তর। ভাইভায় মুখস্থ না বলে নিজের কথায় বলবেন। কোম্পানির কাজের ধরন অনুযায়ী উত্তর সাজাবেন। যা জানেন না, তা সৎভাবে বলবেন।","These are sample answers. Say them in your own words instead of memorising. Adapt them to the company's work, and be honest about what you don't know.")}</p>
 <input id="vivaSearch" class="viva-search" type="search" placeholder="${L("প্রশ্ন বা উত্তর খুঁজুন...","Search questions or answers...")}" oninput="renderViva()">
 <select id="vivaCat" class="viva-cat" onchange="renderViva()"><option value="">${L("সব বিভাগ","All categories")}</option>${VIVA_CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join("")}</select>
@@ -282,14 +345,18 @@ function preBody(){return `<p class="viva-note" style="margin:0 2px 10px">${L("�
 <div class="card"><div class="top"><span>${L("অধ্যায়সমূহ","Chapters")}</span><a href="#" onclick="all();return false" style="color:var(--pr)">${L("সব নির্বাচন","Select all")}</a></div>${chapList()}</div>
 <div class="card"><label class="row" style="border:0"><input type="checkbox" id="vz"><span><b>🎤 ${L("ভাইভা প্রস্তুতির প্রশ্ন যোগ করুন","Add viva questions")}</b><br><small class="viva-note">${L("ঐচ্ছিক। MCQ-র পরে ভাইভার প্রশ্ন আসবে। উত্তর ভেবে \"উত্তর দেখুন\" চাপুন, তারপর নিজেই নিজেকে মূল্যায়ন করুন। এগুলো MCQ নম্বরে যোগ হবে না।","Optional. Viva questions come after the MCQs. Think of your answer, tap \"Show answer\", then rate yourself. They are not added to the MCQ score.")}</small></span></label>
 <label class="f">${L("ভাইভা প্রশ্নের সংখ্যা","Number of viva questions")}<select id="vzn">${[5,10,20,50,100].map(m=>`<option value="${m}" ${m==10?"selected":""}>${bn(m)}${L("টি","")}</option>`).join("")}<option value="all">${L("সবগুলো","All")}</option></select></label></div>
-${BCS.length?`<div class="card"><label class="row" style="border:0"><input type="checkbox" id="bz" onchange="document.getElementById('bzs').style.display=this.checked?'block':'none'"><span><b>🏛️ ${L("বিসিএস প্রশ্ন যোগ করুন","Include BCS questions")}</b><br><small class="viva-note">${L("ঐচ্ছিক। নির্বাচিত বিভাগের বিসিএস প্রিলিমিনারি প্রশ্ন MCQ-র সাথে মিশে আসবে।","Optional. BCS preliminary questions from the chosen sections are mixed with the MCQs.")}</small></span></label>
-<div id="bzs" style="display:none">${BCS_SECS.map((c,i)=>{const n=BCS.filter(q=>q[0]==i).length;return `<label class="row"><input type="checkbox" class="bk" value="${i}" checked ${n?"":"disabled"}><span>${bsec(i)}</span><b>${bn(n)}${L("টি","")}</b></label>`}).join("")}</div></div>`:""}
+${BCSTOT?`<div class="card"><label class="row" style="border:0"><input type="checkbox" id="bz" onchange="document.getElementById('bzs').style.display=this.checked?'block':'none'"><span><b>🏛️ ${L("বিসিএস প্রশ্ন যোগ করুন","Include BCS questions")}</b><br><small class="viva-note">${L("ঐচ্ছিক। নির্বাচিত বিভাগের বিসিএস প্রিলিমিনারি প্রশ্ন MCQ-র সাথে মিশে আসবে।","Optional. BCS preliminary questions from the chosen sections are mixed with the MCQs.")}</small></span></label>
+<div id="bzs" style="display:none">${BCS_SECS.map((c,i)=>{const n=bcsN(i);return `<label class="row"><input type="checkbox" class="bk" value="${i}" checked ${n?"":"disabled"}><span>${bsec(i)}</span><b>${bn(n)}${L("টি","")}</b></label>`}).join("")}</div></div>`:""}
 <button class="btn" onclick="start()">${L("পরীক্ষা শুরু করুন","Start exam")}</button>`}
 function autoTime(){const q=+$("qn").value,t=Math.min(120,Math.max(10,Math.ceil(q*0.6/10)*10));$("tm").value=String(t)}
 function start(){const p=picked(),useV=$("vz").checked,bk=($("bz")&&$("bz").checked)?[...document.querySelectorAll(".bk:checked")].map(e=>+e.value):[],useB=bk.length>0;if(!p.length&&!useV&&!useB)return alert(L("অন্তত একটি অধ্যায় বা বিসিএস বিভাগ নির্বাচন করুন, অথবা ভাইভা প্রশ্ন যোগ করুন","Select at least one chapter or BCS section, or add viva questions"));
-let q=shuf(Q.filter(x=>p.includes(x[0])).concat(BCS.filter(x=>bk.includes(x[0])))).slice(0,+$("qn").value);
-let vv=[];if(useV){const n=$("vzn").value;vv=shuf(VIVA);if(n!=="all")vv=vv.slice(0,+n)}
-S={q,vv,a:q.map(()=>-1),va:vv.map(()=>-1),sh:vv.map(()=>false),i:0,mk:+$("mk").value,ng:+$("ng").value,left:+$("tm").value*60,running:true};
+const cfg={p,useV,bk,qn:+$("qn").value,vzn:$("vzn").value,mk:+$("mk").value,ng:+$("ng").value,tm:+$("tm").value};
+let P=[];p.forEach(c=>P_Q(c).forEach(x=>{if(!P.some(y=>y.e===x.e&&y.k==="Q"))P.push(x)}));
+if(useV)P=P.concat(P_ALL("VIVA"));if(useB)P=P.concat(P_ALL("BCS"));
+const go=()=>startRun(cfg);if(need(P,go))return;go()}
+function startRun(c){let q=shuf(Q.filter(x=>c.p.includes(x[0])).concat(BCS.filter(x=>c.bk.includes(x[0])))).slice(0,c.qn);
+let vv=[];if(c.useV){vv=shuf(VIVA);if(c.vzn!=="all")vv=vv.slice(0,+c.vzn)}
+S={q,vv,a:q.map(()=>-1),va:vv.map(()=>-1),sh:vv.map(()=>false),i:0,mk:c.mk,ng:c.ng,left:c.tm*60,running:true};
 S.t=setInterval(()=>{S.left--;tick();if(S.left<=0)finish()},1000);exam()}
 function tick(){const e=$("tmr");if(e)e.textContent=bn(String(Math.floor(S.left/60)).padStart(2,"0"))+":"+bn(String(S.left%60).padStart(2,"0"))}
 const OL=()=>LANG==="en"?"ABCD":"কখগঘ";
@@ -323,7 +390,7 @@ clearExpiryTimer();
 const tok=store.get("mv_tok"),exp=Number(store.get("mv_exp")||0);
 if(!tok||!exp)return true;
 const left=exp-Date.now();
-if(left<=0){store.del("mv_tok");store.del("mv_exp");CH=[];Q=[];VIVA=[];VIVA_CATS=[];UNITS=[];loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ হয়েছে। আবার প্রবেশ করতে নতুন OTP নিন।","Access has expired. Request a new OTP to sign in again."));return false}
+if(left<=0){store.del("mv_tok");store.del("mv_exp");dropData();loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ হয়েছে। আবার প্রবেশ করতে নতুন OTP নিন।","Access has expired. Request a new OTP to sign in again."));return false}
 // Browser timeout-এর সর্বোচ্চ সীমা (~24.8 দিন) মেনে বড় মেয়াদেও পুনরায় পরীক্ষা।
 expiryTimer=setTimeout(enforceExpiry,Math.min(left,2147480000));
 return true
@@ -369,13 +436,21 @@ if(r.ok){store.set("mv_tok",r.token);if(r.expiresAt)store.set("mv_exp",String(r.
 else{otpScreen(id,r.err||L("ওটিপি ভুল","Wrong OTP"))}}
 catch(e){otpScreen(id,NET())}}
 async function loadData(tok){
-busy(L("প্রশ্ন লোড হচ্ছে...","Loading questions..."));
-try{const r=await call({action:"data",token:tok});
-if(r.ok){CH=r.d.CH;CHG=r.d.CHG||[];Q=r.d.Q;VIVA=r.d.VIVA;VIVA_CATS=r.d.VIVA_CATS;UNITS=r.d.UNITS||[];BCS=r.d.BCS||[];BCS_SECS=r.d.BCS_SECS||[];if(r.expiresAt)store.set("mv_exp",String(r.expiresAt));$("lo").style.display="";$("mb").style.display="";if(enforceExpiry()&&!restorePos())splash()}
-else if(r.err==="session"){store.del("mv_tok");store.del("mv_exp");loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."))}
-else{A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p><button class="btn" onclick="loadData('${tok}')">${L("আবার চেষ্টা করুন","Try again")}</button></div>`}}
-catch(e){A.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="loadData('${tok}')">${L("আবার চেষ্টা করুন","Try again")}</button></div>`}}
-function logout(){if(!confirm(L("বের হতে চান?","Log out?")))return;store.del("mv_pos");clearExpiryTimer();store.del("mv_tok");store.del("mv_exp");CH=[];CHG=[];Q=[];VIVA=[];VIVA_CATS=[];UNITS=[];BCS=[];BCS_SECS=[];loginScreen()}
+busy(L("লোড হচ্ছে...","Loading..."));
+const retry=`<button class="btn" onclick="loadData('${tok}')">${L("আবার চেষ্টা করুন","Try again")}</button>`;
+const done=r=>{if(r.expiresAt)store.set("mv_exp",String(r.expiresAt));$("lo").style.display="";$("mb").style.display="";if(enforceExpiry()&&!restorePos())splash()};
+const expired=()=>{store.del("mv_tok");store.del("mv_exp");dropData();loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."))};
+try{let r=await call({action:"meta",token:tok});
+if(r.ok&&r.m){setMeta(r.m);done(r)}
+else if(r.err==="session")expired();
+else if(r.ok===false&&!r.m&&/অজানা|unknown/i.test(String(r.err||""))){
+/* সার্ভার পুরনো (meta নেই): আগের মতো সব একবারে */
+r=await call({action:"data",token:tok});
+if(r.ok){setLegacy(r.d);done(r)}else if(r.err==="session")expired();
+else A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p>${retry}</div>`}
+else A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p>${retry}</div>`}
+catch(e){A.innerHTML=`<div class="card"><p>${NET()}.</p>${retry}</div>`}}
+function logout(){if(!confirm(L("বের হতে চান?","Log out?")))return;store.del("mv_pos");clearExpiryTimer();store.del("mv_tok");store.del("mv_exp");dropData();loginScreen()}
 
 let SQ={t:"",tk:null,a:0,b:0,node:null};
 const SQB=/^[\s,;:()\[\]{}"'“”‘’।?!.\-–—]+|[\s,;:()\[\]{}"'“”‘’।?!.\-–—]+$/g;
