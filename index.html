@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<style>
+<style data-ver>
 :root{--bg:#f4f5fa;--card:#fff;--tx:#1b1f3a;--mu:#6b7090;--pr:#5b4bd5;--ok:#1a9d55;--no:#d33a3a;--bd:#dfe2ee;--hd:#0a5f80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10121c;--card:#1a1d2c;--tx:#eceefa;--mu:#9aa0c0;--bd:#2c3048;--hd:#0b4a66}}
 :root[data-theme=dark]{--bg:#10121c;--card:#1a1d2c;--tx:#eceefa;--mu:#9aa0c0;--bd:#2c3048;--hd:#0b4a66}
@@ -87,7 +87,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="sq"><div class="t" id="sqT"></div><div class="r" id="sqR1"><button onclick="sqStep(0,1)" id="sqL1"></button><button onclick="sqStep(1,1)" id="sqR1b"></button></div><div class="r" id="sqR2"><button onclick="sqStep(0,-1)" id="sqL2"></button><button onclick="sqStep(1,-1)" id="sqR2b"></button></div><div class="r"><button class="p" id="sqW" onclick="sqGo(0)"></button><button id="sqS" onclick="sqGo(1)"></button><button onclick="sqHide()">✕</button></div></div>
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button></div>
-<script>
+<script data-ver>
 (function(){const ok=t=>t&&t.closest&&t.closest("input,textarea");
 ["copy","cut","contextmenu","dragstart","selectstart"].forEach(e=>document.addEventListener(e,ev=>{if(ok(ev.target))return;ev.preventDefault()},true));
 document.addEventListener("keydown",ev=>{const k=(ev.key||"").toLowerCase();if(ev.key==="F12"||((ev.ctrlKey||ev.metaKey)&&["c","x","a","s","u","p"].includes(k))||(ev.ctrlKey&&ev.shiftKey&&["i","j","c"].includes(k))){if(!ok(ev.target)||k!=="c"&&k!=="x"&&k!=="a")ev.preventDefault()}},true)})();
@@ -189,7 +189,7 @@ if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">
 const key=defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
 const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<div class="hero"><h2 style="margin:0 0 4px">BAKIR's Mechaverse</h2><small>${L("কী করতে চান?","What would you like to do?")}</small></div>
-<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
+${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva()}}
 function openTab(t,s){TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
@@ -232,10 +232,31 @@ show(`<div class="card"><div class="viva-note" style="text-align:center">🎤 ${
 const SITE="https://2926104239-afk.github.io/mechaverse-app/";
 const APK_URL="https://github.com/2926104239-afk/mechaverse-app/releases/download/v1/app-release.apk";
 const CT={wa:"8801868219227",mail:"sheikhmuhammadbakir@gmail.com",fb:"https://www.facebook.com/sheikhmuhammadbakir.1",ig:"https://www.instagram.com/sheikhmuhammadbakir?cnvx=MXdlaWJhc2o4ZG9reQ=="};
+/* ---- টেলিগ্রাম চ্যানেল ও আপডেট ---- */
+const TG="https://t.me/bakir9227",TGS="t.me/bakir9227";
+/* সংস্করণ নিজে থেকে: পেজের নিজের কোড (data-ver দেওয়া script ও style) থেকে ফিঙ্গারপ্রিন্ট বানানো হয়।
+   index.html-এ কিছু বদলালেই ফিঙ্গারপ্রিন্ট বদলায়, তাই হাতে কোনো সংস্করণ নম্বর বদলাতে হয় না। */
+const hashStr=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const verOf=root=>hashStr([...root.querySelectorAll("script[data-ver],style[data-ver]")].map(e=>e.textContent).join("\u0000"));
+const APP_V=verOf(document);
+let UPD="",LASTCHK=0,TGX=false;try{TGX=localStorage.getItem("mv_tgx")==="1"}catch(e){}
+function chkUpdate(force){if(!APP_V||!navigator.onLine)return;const now=Date.now();if(!force&&now-LASTCHK<1800000)return;LASTCHK=now;
+fetch(location.href.split("#")[0].split("?")[0]+"?_="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const d=new DOMParser().parseFromString(t,"text/html");if(!d.querySelector("script[data-ver]"))return;const v=verOf(d);if(v!==APP_V){UPD=v;if(CUR===menu)menu()}}).catch(()=>{})}
+async function doUpdate(){if(S.running&&!confirm(L("পরীক্ষা চলছে। আপডেট করলে উত্তর হারিয়ে যাবে। চালিয়ে যাবেন?","An exam is running. Updating will lose your answers. Continue?")))return;
+busy(L("আপডেট হচ্ছে...","Updating..."));
+try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
+try{const r=await fetch(location.href.split("#")[0],{cache:"reload"});if(!r.ok)throw 0}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
+savePos();location.reload()}
+const updBanner=()=>UPD?`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div><button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="doUpdate()">${L("এখনই আপডেট করুন","Update now")}</button></div>`:"";
+const tgCard=()=>TGX?"":`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">📢</span><div style="flex:1"><b>${L("আপডেট ও নোটিশ পেতে","For updates and notices")}</b><br><small class="viva-note">${L("আমাদের টেলিগ্রাম চ্যানেলে যোগ দিন","Join our Telegram channel")}</small></div><a class="btn" style="margin:0;width:auto;display:inline-block;padding:8px 14px" href="${TG}" target="_blank" rel="noopener">${L("যোগ দিন","Join")}</a><button aria-label="close" onclick="hideTg()" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
+function hideTg(){TGX=true;try{localStorage.setItem("mv_tgx","1")}catch(e){}menu()}
+function tgPage(){CUR=tgPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">📢 ${L("আপডেট চ্যানেল","Update channel")}</h2><small>${L("নতুন সুবিধা, নতুন প্রশ্ন ও জরুরি নোটিশ এখানে জানানো হয়","New features, new questions and important notices are posted here")}</small></div><div class="card">${lk("✈️",L("টেলিগ্রাম চ্যানেল","Telegram channel"),TGS,TG)}</div>`,menu)}
+setTimeout(()=>chkUpdate(1),2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkUpdate()});
 function drawer(o){const d=$("dr");if(!o){d.style.display="none";return}
 const it=(ic,t,f)=>`<button class="i" onclick="drawer(0);${f}"><span>${ic}</span><span>${t}</span></button>`;
-$("drP").innerHTML=`<div class="h"><b>BAKIR's Mechaverse</b><small>Mechanical Engineering | Power Engineering</small></div>
-${it("🏠",L("হোম","Home"),"goHome()")}${it("🔄",L("রিফ্রেশ","Refresh"),"doRefresh()")}${it("📤",L("অ্যাপ শেয়ার করুন","Share the app"),"doShare()")}${it("⚠️",L("সমস্যা জানান","Report a Problem"),"reportPage()")}${it("📞",L("যোগাযোগ","Contact"),"contactPage()")}${it("ℹ️",L("অ্যাপ সম্পর্কে","About"),"aboutPage()")}${it("🔒",L("গোপনীয়তা নীতি","Privacy Policy"),"privacyPage()")}${it("⎋",L("লগআউট","Log out"),"logout()")}`;
+$("drP").innerHTML=`<div class="h"><b>BAKIR's Mechaverse</b><small>Mechanical Engineering | Power Engineering${APP_V?" · v"+APP_V.slice(0,6):""}</small></div>
+${it("🏠",L("হোম","Home"),"goHome()")}${it("🔄",L("রিফ্রেশ","Refresh"),"doRefresh()")}${UPD?it("🔔",L("আপডেট করুন","Update now"),"doUpdate()"):""}${it("📤",L("অ্যাপ শেয়ার করুন","Share the app"),"doShare()")}${it("⚠️",L("সমস্যা জানান","Report a Problem"),"reportPage()")}${it("📢",L("আপডেট চ্যানেল","Update channel"),"tgPage()")}${it("📞",L("যোগাযোগ","Contact"),"contactPage()")}${it("ℹ️",L("অ্যাপ সম্পর্কে","About"),"aboutPage()")}${it("🔒",L("গোপনীয়তা নীতি","Privacy Policy"),"privacyPage()")}${it("⎋",L("লগআউট","Log out"),"logout()")}`;
 d.style.display="block"}
 function doRefresh(){if(S.running&&!confirm(L("পরীক্ষা চলছে। রিফ্রেশ করলে উত্তর হারিয়ে যাবে। চালিয়ে যাবেন?","An exam is running. Refreshing will lose your answers. Continue?")))return;savePos();location.reload()}
 function shareParts(){const intro=L("BAKIR's Mechaverse — মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং MCQ, ভাইভা ও BCS প্রশ্নব্যাংক।","BAKIR's Mechaverse — Mechanical & Power Engineering MCQs, viva and BCS question bank.");const web=SITE+"welcome.html";const full=intro+"\n\n"+L("🌐 ওয়েবে খুলুন: ","🌐 Open on web: ")+web+"\n"+L("📲 APK ডাউনলোড (অ্যান্ড্রয়েড): ","📲 Download APK (Android): ")+APK_URL+"\n\n"+L("ব্যবহার করতে অ্যাপ খুলে প্রবেশের অনুরোধ পাঠান।","Open the app and request access to start.");return{intro,web,full}}
@@ -260,7 +281,7 @@ ${lk("💬","WhatsApp","","https://wa.me/?text="+e(P.full))}${lk("✈️","Teleg
 <div class="card"><small style="color:var(--mu)">${L("মেসেঞ্জার বা অন্য অ্যাপে পাঠাতে উপরের ‘পুরো মেসেজ কপি করুন’ চেপে সেখানে পেস্ট করুন।","To use Messenger or any other app, tap ‘Copy full message’ above and paste it there.")}</small></div>`,menu)}
 function lk(ic,t,sub,h){return`<a class="lk" href="${h}" target="_blank" rel="noopener"><span class="mi">${ic}</span><span><b>${t}</b><small>${sub}</small></span></a>`}
 function contactPage(){CUR=contactPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">📞 ${L("যোগাযোগ","Contact")}</h2><small>${L("প্রশ্ন, পরামর্শ বা সমস্যায় যোগাযোগ করুন","Reach out for questions, suggestions or problems")}</small></div>
-<div class="card">${lk("💬","WhatsApp","01868219227","https://wa.me/"+CT.wa)}${lk("✈️","Telegram","01868219227","https://t.me/+"+CT.wa)}${lk("✉️",L("ইমেইল","Email"),CT.mail,"mailto:"+CT.mail)}${lk("📘","Facebook","sheikhmuhammadbakir.1",CT.fb)}${lk("📸","Instagram","sheikhmuhammadbakir",CT.ig)}</div>
+<div class="card">${lk("📢",L("আপডেট চ্যানেল (টেলিগ্রাম)","Update channel (Telegram)"),TGS,TG)}${lk("💬","WhatsApp","01868219227","https://wa.me/"+CT.wa)}${lk("✈️","Telegram","01868219227","https://t.me/+"+CT.wa)}${lk("✉️",L("ইমেইল","Email"),CT.mail,"mailto:"+CT.mail)}${lk("📘","Facebook","sheikhmuhammadbakir.1",CT.fb)}${lk("📸","Instagram","sheikhmuhammadbakir",CT.ig)}</div>
 <div class="card"><button class="btn" style="margin-top:0" onclick="reportPage()">⚠️ ${L("অ্যাপের সমস্যা জানান","Report an app problem")}</button></div>`,menu)}
 function aboutPage(){CUR=aboutPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">ℹ️ ${L("অ্যাপ সম্পর্কে","About")}</h2><small>BAKIR's Mechaverse</small></div>
 <div class="card pv"><p>${L("BAKIR's Mechaverse মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং-এর শিক্ষার্থী ও চাকরিপ্রার্থীদের জন্য একটি অনুশীলনের অ্যাপ।","BAKIR's Mechaverse is a practice app for Mechanical and Power Engineering students and job seekers.")}</p>
@@ -403,7 +424,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 async function call(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json()}
 const NET=()=>L("ইন্টারনেট সংযোগ নেই বা সার্ভারে পৌঁছানো যায়নি","No internet connection or the server could not be reached");
 function busy(t){$("nb").style.display="none";A.innerHTML=`<div class="card" style="text-align:center;padding:30px 14px">${esc(t)}</div>`}
-function otpContact(){return`<div class="card" style="border-color:var(--pr)"><b>📩 ${L("ওটিপির জন্য যোগাযোগ করুন","Contact for OTP")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("অনুরোধ পাঠানোর পর ওটিপি আপনার ফোনে যায় না। মালিকের সাথে যোগাযোগ করলে তবেই ওটিপি পাবেন।","The OTP is not sent to your phone. You will get it only after contacting the owner.")}</small>${lk("💬","WhatsApp","01868219227","https://wa.me/"+CT.wa)}${lk("✈️","Telegram","01868219227","https://t.me/+"+CT.wa)}</div>`}
+function otpContact(){return`<div class="card" style="border-color:var(--pr)"><b>📩 ${L("ওটিপির জন্য যোগাযোগ করুন","Contact for OTP")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("অনুরোধ পাঠানোর পর ওটিপি আপনার ফোনে যায় না। মালিকের সাথে যোগাযোগ করলে তবেই ওটিপি পাবেন।","The OTP is not sent to your phone. You will get it only after contacting the owner.")}</small>${lk("💬","WhatsApp","01868219227","https://wa.me/"+CT.wa)}${lk("✈️","Telegram","01868219227","https://t.me/+"+CT.wa)}${lk("📢",L("আপডেট চ্যানেল (টেলিগ্রাম)","Update channel (Telegram)"),TGS,TG)}</div>`}
 function loginScreen(msg){CUR=()=>loginScreen(msg);
 clearExpiryTimer();clearInterval(S.t);S.running=false;$("nb").style.display="none";$("lo").style.display="none";$("mb").style.display="none";drawer(0);
 const rid=store.get("mv_req");
