@@ -79,6 +79,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pv h4{margin:16px 0 4px;color:var(--pr)}.pv p,.pv li{line-height:1.8;font-size:15px}.pv ul{padding-left:20px;margin:4px 0}
 textarea.viva-search{min-height:130px;resize:vertical}
 html,body{overscroll-behavior-y:contain}
+.live{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(128,128,128,.25);font-size:.85rem;text-align:center}
 </style>
 </head>
 <body>
@@ -189,7 +190,7 @@ if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">
 const key=defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
 const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<div class="hero"><h2 style="margin:0 0 4px">BAKIR's Mechaverse</h2><small>${L("কী করতে চান?","What would you like to do?")}</small></div>
-${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
+${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva()}}
 function openTab(t,s){TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
@@ -253,10 +254,29 @@ const tgCard=()=>TGX?"":`<div class="card" style="display:flex;align-items:cente
 function hideTg(){TGX=true;try{localStorage.setItem("mv_tgx","1")}catch(e){}menu()}
 function tgPage(){CUR=tgPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">📢 ${L("আপডেট চ্যানেল","Update channel")}</h2><small>${L("নতুন সুবিধা, নতুন প্রশ্ন ও জরুরি নোটিশ এখানে জানানো হয়","New features, new questions and important notices are posted here")}</small></div><div class="card">${lk("✈️",L("টেলিগ্রাম চ্যানেল","Telegram channel"),TGS,TG)}</div>`,menu)}
 setTimeout(()=>chkUpdate(1),2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkUpdate()});
+let LIVE=null,OWN=false,PING_T=0;
+function liveBar(){if(!LIVE)return'<div id="live" class="live" style="display:none"></div>';
+return`<div id="live" class="live">🟢 ${L("এখন অনলাইনে","Online now")}: <b>${bn(LIVE.online)}</b> ${L("জন","")} &nbsp;·&nbsp; 👥 ${L("মোট ব্যবহারকারী","Total users")}: <b>${bn(LIVE.total)}</b></div>`}
+async function ping(){if(document.hidden)return;const t=store.get("mv_tok");if(!t)return;
+try{const r=await call({action:"ping",token:t});if(r&&r.ok){LIVE=r;OWN=!!r.owner;const e=$("live");if(e){e.outerHTML=liveBar()}}}catch(e){}}
+function startPing(){clearInterval(PING_T);ping();PING_T=setInterval(ping,150000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store.get("mv_tok"))ping()});
+function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?L("এইমাত্র","just now"):m<60?bn(m)+L(" মিনিট আগে"," min ago"):m<1440?bn(Math.round(m/60))+L(" ঘণ্টা আগে"," h ago"):bn(Math.round(m/1440))+L(" দিন আগে"," d ago")}
+async function dashPage(){CUR=dashPage;POS=["menu"];
+show(`<div class="hero"><h2 style="margin:0 0 4px">📊 ${L("ড্যাশবোর্ড","Dashboard")}</h2></div><div class="card"><p>${L("লোড হচ্ছে…","Loading…")}</p></div>`,menu);
+try{const r=await call({action:"dash",token:store.get("mv_tok")||""});
+if(!r.ok){show(`<div class="card"><p>${L("এই পাতা শুধু মালিকের জন্য।","Owner only.")}</p></div>`,menu);return}
+const row=u=>`<div class="lk" style="cursor:default"><span class="mi">👤</span><span><b>${esc(u.n)}</b><small>${esc(u.p)} · ${ago(u.t)}</small></span></div>`;
+show(`<div class="hero"><h2 style="margin:0 0 4px">📊 ${L("ড্যাশবোর্ড","Dashboard")}</h2><small>${L("শুধু আপনি দেখছেন","Visible only to you")}</small></div>
+<div class="card"><p>👥 ${L("মোট ব্যবহারকারী","Total users")}: <b>${bn(r.total)}</b><br>📅 ${L("আজ লগইন","Logged in today")}: <b>${bn(r.today)}</b><br>🟢 ${L("এখন অনলাইনে","Online now")}: <b>${bn(r.online.length)}</b></p></div>
+<div class="card"><h4>🟢 ${L("এখন অনলাইনে","Online now")}</h4>${r.online.length?r.online.map(row).join(""):`<p class="viva-note">${L("কেউ নেই","No one")}</p>`}</div>
+<div class="card"><h4>🕑 ${L("সর্বশেষ লগইন","Recent logins")}</h4>${r.recent.map(row).join("")}</div>
+<button class="btn g" onclick="dashPage()">🔄 ${L("রিফ্রেশ","Refresh")}</button>`,menu)}
+catch(e){show(`<div class="card"><p>${NET()}.</p></div>`,menu)}}
 function drawer(o){const d=$("dr");if(!o){d.style.display="none";return}
 const it=(ic,t,f)=>`<button class="i" onclick="drawer(0);${f}"><span>${ic}</span><span>${t}</span></button>`;
 $("drP").innerHTML=`<div class="h"><b>BAKIR's Mechaverse</b><small>Mechanical Engineering | Power Engineering${APP_V?" · v"+APP_V.slice(0,6):""}</small></div>
-${it("🏠",L("হোম","Home"),"goHome()")}${it("🔄",L("রিফ্রেশ","Refresh"),"doRefresh()")}${UPD?it("🔔",L("আপডেট করুন","Update now"),"doUpdate()"):""}${it("📤",L("অ্যাপ শেয়ার করুন","Share the app"),"doShare()")}${it("⚠️",L("সমস্যা জানান","Report a Problem"),"reportPage()")}${it("📢",L("আপডেট চ্যানেল","Update channel"),"tgPage()")}${it("📞",L("যোগাযোগ","Contact"),"contactPage()")}${it("ℹ️",L("অ্যাপ সম্পর্কে","About"),"aboutPage()")}${it("🔒",L("গোপনীয়তা নীতি","Privacy Policy"),"privacyPage()")}${it("⎋",L("লগআউট","Log out"),"logout()")}`;
+${it("🏠",L("হোম","Home"),"goHome()")}${it("🔄",L("রিফ্রেশ","Refresh"),"doRefresh()")}${UPD?it("🔔",L("আপডেট করুন","Update now"),"doUpdate()"):""}${it("📤",L("অ্যাপ শেয়ার করুন","Share the app"),"doShare()")}${OWN?it("📊",L("ড্যাশবোর্ড (মালিক)","Dashboard (owner)"),"dashPage()"):""}${it("⚠️",L("সমস্যা জানান","Report a Problem"),"reportPage()")}${it("📢",L("আপডেট চ্যানেল","Update channel"),"tgPage()")}${it("📞",L("যোগাযোগ","Contact"),"contactPage()")}${it("ℹ️",L("অ্যাপ সম্পর্কে","About"),"aboutPage()")}${it("🔒",L("গোপনীয়তা নীতি","Privacy Policy"),"privacyPage()")}${it("⎋",L("লগআউট","Log out"),"logout()")}`;
 d.style.display="block"}
 function doRefresh(){if(S.running&&!confirm(L("পরীক্ষা চলছে। রিফ্রেশ করলে উত্তর হারিয়ে যাবে। চালিয়ে যাবেন?","An exam is running. Refreshing will lose your answers. Continue?")))return;savePos();location.reload()}
 function shareParts(){const intro=L("BAKIR's Mechaverse — মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং MCQ, ভাইভা ও BCS প্রশ্নব্যাংক।","BAKIR's Mechaverse — Mechanical & Power Engineering MCQs, viva and BCS question bank.");const web=SITE+"welcome.html";const full=intro+"\n\n"+L("🌐 ওয়েবে খুলুন: ","🌐 Open on web: ")+web+"\n"+L("📲 APK ডাউনলোড (অ্যান্ড্রয়েড): ","📲 Download APK (Android): ")+APK_URL+"\n\n"+L("ব্যবহার করতে অ্যাপ খুলে প্রবেশের অনুরোধ পাঠান।","Open the app and request access to start.");return{intro,web,full}}
@@ -462,7 +482,7 @@ catch(e){otpScreen(id,NET())}}
 async function loadData(tok){
 busy(L("লোড হচ্ছে...","Loading..."));
 const retry=`<button class="btn" onclick="loadData('${tok}')">${L("আবার চেষ্টা করুন","Try again")}</button>`;
-const done=r=>{if(r.expiresAt)store.set("mv_exp",String(r.expiresAt));$("lo").style.display="";$("mb").style.display="";if(enforceExpiry()&&!restorePos())splash()};
+const done=r=>{startPing();if(r.expiresAt)store.set("mv_exp",String(r.expiresAt));$("lo").style.display="";$("mb").style.display="";if(enforceExpiry()&&!restorePos())splash()};
 const expired=()=>{store.del("mv_tok");store.del("mv_exp");dropData();loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."))};
 try{let r=await call({action:"meta",token:tok});
 if(r.ok&&r.m){setMeta(r.m);done(r)}
@@ -474,7 +494,7 @@ if(r.ok){setLegacy(r.d);done(r)}else if(r.err==="session")expired();
 else A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p>${retry}</div>`}
 else A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p>${retry}</div>`}
 catch(e){A.innerHTML=`<div class="card"><p>${NET()}.</p>${retry}</div>`}}
-function logout(){if(!confirm(L("বের হতে চান?","Log out?")))return;store.del("mv_pos");clearExpiryTimer();store.del("mv_tok");store.del("mv_exp");dropData();loginScreen()}
+function logout(){clearInterval(PING_T);LIVE=null;OWN=false;if(!confirm(L("বের হতে চান?","Log out?")))return;store.del("mv_pos");clearExpiryTimer();store.del("mv_tok");store.del("mv_exp");dropData();loginScreen()}
 
 let SQ={t:"",tk:null,a:0,b:0,node:null};
 const SQB=/^[\s,;:()\[\]{}"'“”‘’।?!.\-–—]+|[\s,;:()\[\]{}"'“”‘’।?!.\-–—]+$/g;
