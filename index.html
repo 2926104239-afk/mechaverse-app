@@ -148,7 +148,7 @@ const SUBJ=[
 {id:"bn",ic:"📕",t:["বাংলা","Bangla"],g:[["bn1",["১ম পত্র","Paper 1"]],["bn2",["২য় পত্র","Paper 2"]]],nt:["নোট","Notes"]},
 {id:"math",ic:"🧮",t:["গণিত","Math"],g:[["math"]],nt:["নোট","Notes"]},
 {id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
-const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"]]};
+const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"],["dept_nt"]],nt:["অধ্যায়ভিত্তিক নোট","Chapter notes"]};
 function subjects(){const known=new Set(["dept"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
 const out=SUBJ.slice(); /* তালিকার সব বিষয় সবসময় দেখায়; ডেটা না থাকলে "শীঘ্রই আসছে" */
 const oth=[...new Set(CH.map((_,i)=>chGroup(i)).concat(UNITS.map(uG)))].filter(g=>!known.has(g));
@@ -334,7 +334,7 @@ const unitBtn=i=>{const u=UNITS[i];return `<button class="mn ch" onclick="readUn
 const chBtn=(i,k)=>{const c=CH[i],n=chN(i);return `<button class="mn ch" ${n?`onclick="readCh(${i})"`:"disabled"}><span class="mi">${bn(k+1)}</span><span><b>${c}</b><small>${n?bn(n)+L("টি প্রশ্ন"," questions"):L("শীঘ্রই আসছে","Coming soon")}</small></span></button>`};
 function studyBody(sid){const sb=sid==="mcq"?DEPT:subjects().find(x=>x.id===sid);
 const soon=`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`;if(!sb)return soon;
-const gs=sb.g.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?[]:sb.g.flatMap(x=>uIdx(x[0]));
+const gs=sb.g.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?uIdx("dept_nt"):sb.g.flatMap(x=>uIdx(x[0]));
 if(!gs.length&&!nts.length)return soon;
 let h=`<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>`;
 if(nts.length)h+=`<div class="grp">📘 ${L(...sb.nt)}</div>`+nts.map(unitBtn).join("")+(gs.length?`<div class="grp">📝 ${L("MCQ অনুশীলন","MCQ practice")}</div>`:"");
