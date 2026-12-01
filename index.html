@@ -149,7 +149,7 @@ const SUBJ=[
 {id:"math",ic:"🧮",t:["গণিত","Math"],g:[["math"]],nt:["নোট","Notes"]},
 {id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
 const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"],["dept_nt"]],nt:["অধ্যায়ভিত্তিক নোট","Chapter notes"]};
-function subjects(){const known=new Set(["dept"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
+function subjects(){const known=new Set(["dept","dept_nt","dept_fm"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
 const out=SUBJ.slice(); /* তালিকার সব বিষয় সবসময় দেখায়; ডেটা না থাকলে "শীঘ্রই আসছে" */
 const oth=[...new Set(CH.map((_,i)=>chGroup(i)).concat(UNITS.map(uG)))].filter(g=>!known.has(g));
 if(oth.length)out.push({id:"oth",ic:"📚",t:["অন্যান্য","Other"],g:oth.map(g=>[g,[g,g]]),nt:["নোট","Notes"]});
@@ -187,12 +187,12 @@ function goHome(){if(S.running&&!confirm(L("পরীক্ষা ছেড়�
 function splash(){CUR=splash;clearInterval(S.t);show(`<div class="splash"><div class="sp1">Welcome to</div><div class="sp2">BAKIR's Mechaverse</div><small>Mechanical Engineering | Power Engineering</small></div>`,null);setTimeout(()=>{if(document.querySelector(".splash"))menu()},1800)}
 function menu(){CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
 const T=["nd","dp","vv","ex"].includes(TAB)?TAB:"dp";
-const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
+const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")],["fm","🧮",L("সূত্র","Formulas")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
 const tb=(k,ic,t)=>`<button class="${T===k?"on":""}" onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}</button>`;
 let s=SUBS[T],sub="";
 if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">${defs[T].map(x=>`<button class="${s===x[0]?"on":""}" onclick="setSub('${x[0]}')">${x[1]} ${x[2]}</button>`).join("")}</div>`}
 const key=defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
-const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
+const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,fm:()=>uIdx("dept_fm").length?unitsBody("dept_fm"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<div class="hero"><h2 style="margin:0 0 4px">BAKIR's Mechaverse</h2><small>${L("কী করতে চান?","What would you like to do?")}</small></div>
 ${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
@@ -352,7 +352,7 @@ function unitsBody(g){g=g||"dept";return `<p class="viva-note" style="margin:0 2
 function readUnit(i){if(need(P_U(i),()=>readUnit(i)))return;CUR=()=>readUnit(i);POS=["readUnit",i];const u=UNITS[i];if(!u)return units();
 const g=uG(u),ix=uIdx(g),k=ix.indexOf(i),pv=k>0?ix[k-1]:-1,nx=k<ix.length-1?ix[k+1]:-1;
 show(`<h3 style="margin:6px 0 4px">${u.tag}: ${u.title}</h3><div class="card u">${kx(u.h)}</div>
-<div class="nav">${pv>=0?`<button class="btn g" onclick="readUnit(${pv})">${L("← আগের অধ্যায়","← Previous")}</button>`:""}${nx>=0?`<button class="btn" onclick="readUnit(${nx})">${L("পরের অধ্যায় →","Next →")}</button>`:""}</div>`,g==="dept"?units:(()=>study(g)))}
+<div class="nav">${pv>=0?`<button class="btn g" onclick="readUnit(${pv})">${L("← আগের অধ্যায়","← Previous")}</button>`:""}${nx>=0?`<button class="btn" onclick="readUnit(${nx})">${L("পরের অধ্যায় →","Next →")}</button>`:""}</div>`,g==="dept"?units:g==="dept_fm"?(()=>openTab("dp","fm")):(()=>study(g)))}
 function vivaBody(){return `<p class="viva-note" style="margin:0 2px 10px">${L("প্রশ্নে চাপ দিয়ে উত্তর ও পরের সম্ভাব্য প্রশ্ন দেখুন","Tap a question to see the answer and possible next questions")}</p><div class="card"><p class="viva-note">${L("এগুলো নমুনা উত্তর। ভাইভায় মুখস্থ না বলে নিজের কথায় বলবেন। কোম্পানির কাজের ধরন অনুযায়ী উত্তর সাজাবেন। যা জানেন না, তা সৎভাবে বলবেন।","These are sample answers. Say them in your own words instead of memorising. Adapt them to the company's work, and be honest about what you don't know.")}</p>
 <input id="vivaSearch" class="viva-search" type="search" placeholder="${L("প্রশ্ন বা উত্তর খুঁজুন...","Search questions or answers...")}" oninput="renderViva()">
 <select id="vivaCat" class="viva-cat" onchange="renderViva()"><option value="">${L("সব বিভাগ","All categories")}</option>${VIVA_CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join("")}</select>
