@@ -194,7 +194,7 @@ function goHome(){if(S.running&&!confirm(L("পরীক্ষা ছেড়�
 function splash(){CUR=splash;clearInterval(S.t);show(`<div class="splash"><div class="sp1">Welcome to</div><div class="sp2">BAKIR's Mechaverse</div><small>Mechanical Engineering | Power Engineering</small></div>`,null);setTimeout(()=>{if(document.querySelector(".splash"))menu()},1800)}
 function menu(){CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
 const T=["nd","dp","vv","ex"].includes(TAB)?TAB:"dp";
-const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")],["fm","🧮",L("সূত্র","Formulas")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
+const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")],["fm","🧮",L("বেসিক নোটস","Basic Notes")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
 const tb=(k,ic,t)=>`<button class="${T===k?"on":""}" onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}</button>`;
 let s=SUBS[T],sub="";
 if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">${defs[T].map(x=>`<button class="${s===x[0]?"on":""}" onclick="setSub('${x[0]}')">${x[1]} ${x[2]}</button>`).join("")}</div>`}
