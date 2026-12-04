@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BAKIR's Mechaverse</title>
+<title>BAKIR's Mechaverse — মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং MCQ, ভাইভা ও BCS প্রশ্নব্যাংক</title>
+<meta name="description" content="বাংলায় মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং-এর অধ্যায় ভিত্তিক MCQ (উত্তর ও ব্যাখ্যাসহ), ভাইভা প্রস্তুতি, এককের ধারণা, BCS প্রশ্নব্যাংক ও মডেল টেস্ট। ১০ম গ্রেড নিয়োগ পরীক্ষার প্রস্তুতির অ্যাপ।">
+<link rel="canonical" href="https://2926104239-afk.github.io/mechaverse-app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BAKIR's Mechaverse — মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং প্রস্তুতির অ্যাপ">
+<meta property="og:description" content="অধ্যায় ভিত্তিক MCQ, ভাইভা প্রস্তুতি, এককের ধারণা, BCS প্রশ্নব্যাংক ও মডেল টেস্ট।">
+<meta property="og:url" content="https://2926104239-afk.github.io/mechaverse-app/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
@@ -89,6 +95,7 @@ html,body{overscroll-behavior-y:contain}
 <body>
 <header><div style="display:flex;align-items:center;gap:12px"><button id="mb" onclick="drawer(1)" aria-label="Menu" style="display:none">☰</button><span>BAKIR's Mechaverse</span></div><div><button id="lo" onclick="logout()" aria-label="বের হন" style="display:none">⎋</button><button id="lg" onclick="toggleLang()" aria-label="Language" style="font-size:14px;border:1px solid #fff8;border-radius:8px;padding:3px 8px;margin-right:6px">EN</button><button onclick="dk()" aria-label="Theme">◐</button></div></header>
 <main id="app"></main>
+<noscript><div style="max-width:640px;margin:0 auto;padding:14px"><h1>BAKIR's Mechaverse</h1><p>মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং-এর শিক্ষার্থী ও চাকরিপ্রার্থীদের জন্য বাংলা অ্যাপ: অধ্যায় ভিত্তিক MCQ (উত্তর ও ব্যাখ্যাসহ), ভাইভা প্রস্তুতি, এককের ধারণা, BCS প্রশ্নব্যাংক ও মডেল টেস্ট। অ্যাপ চালাতে ব্রাউজারে JavaScript চালু করুন।</p><p><a href="welcome.html">অ্যাপ সম্পর্কে বিস্তারিত</a></p></div></noscript>
 <div id="sq"><div class="t" id="sqT"></div><div class="r" id="sqR1"><button onclick="sqStep(0,1)" id="sqL1"></button><button onclick="sqStep(1,1)" id="sqR1b"></button></div><div class="r" id="sqR2"><button onclick="sqStep(0,-1)" id="sqL2"></button><button onclick="sqStep(1,-1)" id="sqR2b"></button></div><div class="r"><button class="p" id="sqW" onclick="sqGo(0)"></button><button id="sqS" onclick="sqGo(1)"></button><button onclick="sqHide()">✕</button></div></div>
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button></div>
