@@ -253,13 +253,16 @@ const verOf=root=>hashStr([...root.querySelectorAll("script[data-ver],style[data
 const APP_V=verOf(document);
 let UPD="",LASTCHK=0,TGX=false;try{TGX=localStorage.getItem("mv_tgx")==="1"}catch(e){}
 function chkUpdate(force){if(!APP_V||!navigator.onLine)return;const now=Date.now();if(!force&&now-LASTCHK<1800000)return;LASTCHK=now;
-fetch(location.href.split("#")[0].split("?")[0]+"?_="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const d=new DOMParser().parseFromString(t,"text/html");if(!d.querySelector("script[data-ver]"))return;const v=verOf(d);if(v!==APP_V){UPD=v;if(CUR===menu)menu()}}).catch(()=>{})}
+fetch(location.href.split("#")[0].split("?")[0]+"?_="+now,{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;const d=new DOMParser().parseFromString(t,"text/html");if(!d.querySelector("script[data-ver]"))return;const v=verOf(d);if(v!==APP_V){let done="",tried="";try{done=localStorage.getItem("mv_upd")||"";tried=sessionStorage.getItem("mv_heal")||""}catch(e){}
+if(done===v){/* এই সংস্করণে আপডেট আগেই দেওয়া হয়েছে, অথচ পুরনো ক্যাশ কপি খুলেছে: একবার জোর করে নতুন কপি আনো, বারবার বার্তা দেখিও না */
+if(tried!==v&&!S.running){try{sessionStorage.setItem("mv_heal",v)}catch(e){}savePos();location.replace(location.href.split("#")[0].split("?")[0]+"?v="+Date.now())}return}
+UPD=v;if(CUR===menu)menu()}}).catch(()=>{})}
 async function doUpdate(){if(S.running&&!confirm(L("পরীক্ষা চলছে। আপডেট করলে উত্তর হারিয়ে যাবে। চালিয়ে যাবেন?","An exam is running. Updating will lose your answers. Continue?")))return;
 busy(L("আপডেট হচ্ছে...","Updating..."));
 try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
 if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}
-try{const r=await fetch(location.href.split("#")[0],{cache:"reload"});if(!r.ok)throw 0}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
-savePos();location.replace(location.href.split("#")[0].split("?")[0]+"?v="+Date.now())}
+try{const r=await fetch(location.href.split("#")[0].split("?")[0],{cache:"reload"});if(!r.ok)throw 0}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
+try{if(UPD)localStorage.setItem("mv_upd",UPD)}catch(e){}savePos();location.replace(location.href.split("#")[0].split("?")[0]+"?v="+Date.now())}
 const updBanner=()=>UPD?`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div><button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="doUpdate()">${L("এখনই আপডেট করুন","Update now")}</button></div>`:"";
 const tgCard=()=>TGX?"":`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">📢</span><div style="flex:1"><b>${L("আপডেট ও নোটিশ পেতে","For updates and notices")}</b><br><small class="viva-note">${L("আমাদের টেলিগ্রাম চ্যানেলে যোগ দিন","Join our Telegram channel")}</small></div><a class="btn" style="margin:0;width:auto;display:inline-block;padding:8px 14px" href="${TG}" target="_blank" rel="noopener">${L("যোগ দিন","Join")}</a><button aria-label="close" onclick="hideTg()" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
 function hideTg(){TGX=true;try{localStorage.setItem("mv_tgx","1")}catch(e){}menu()}
