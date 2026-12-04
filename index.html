@@ -2,13 +2,12 @@
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BAKIR's Mechaverse</title>
-<style>body{margin:0;background:#0f1220;color:#e8e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}</style>
-</head><body><div id="m">Loading...</div>
+</head><body><div id="m" style="padding:24px;font-family:sans-serif">Loading...</div>
 <script>
 /* এই লোডার ফাইলটি আর কখনো বদলাতে হবে না। অ্যাপের আসল কোড app.html-এ থাকে। */
 (function(){
 var K="mv_app_html";
-function run(h){document.open();document.write(h);document.close()}
+function run(h){try{document.documentElement.removeAttribute("style");document.body.removeAttribute("style")}catch(e){}document.open();document.write(h);document.close()}
 function get(){return fetch("app.html?_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf("data-ver")<0)throw 0;return t})}
 if(/[?&]reset=1/.test(location.search)){try{localStorage.removeItem(K)}catch(e){}}
 var h="";try{h=localStorage.getItem(K)||""}catch(e){}
