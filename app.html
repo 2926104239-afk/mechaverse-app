@@ -158,7 +158,7 @@ const uIdx=g=>UNITS.map((_,i)=>i).filter(i=>uG(UNITS[i])===g);
 const SUBJ=[
 {id:"eng",ic:"🔤",t:["ইংলিশ","English"],g:[["eng"]],nt:["ব্যাকরণ নোট","Grammar notes"]},
 {id:"bn",ic:"📕",t:["বাংলা","Bangla"],g:[["bn1",["১ম পত্র","Paper 1"]],["bn2",["২য় পত্র","Paper 2"]]],nt:["নোট","Notes"]},
-{id:"math",ic:"🧮",t:["গণিত","Math"],g:[["math"]],nt:["নোট","Notes"]},
+{id:"math",ic:"🧮",t:["গণিত","Math"],tabs:1,g:[["math",["সাধারণ গণিত","General Math"]],["math_stat",["পরিসংখ্যান","Statistics"]]],nt:["নোট","Notes"]},
 {id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
 const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"],["dept_nt"]],nt:["অধ্যায়ভিত্তিক নোট","Chapter notes"]};
 function subjects(){const known=new Set(["dept","dept_nt","dept_fm"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
@@ -214,7 +214,8 @@ if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva()}}
 function openTab(t,s){TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
 function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
-function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
+function setInner(g){SUBS.mt=g;openTab("nd")}
+function study(g){const sb=subjOfGroup(g);if(sb.tabs)SUBS.mt=g;sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
 function units(){openTab("dp","unit")}
 function vivaHome(){openTab("vv")}
 function bcsHome(){openTab("nd","bcs")}
@@ -347,9 +348,10 @@ const unitBtn=i=>{const u=UNITS[i];return `<button class="mn ch" onclick="readUn
 const chBtn=(i,k)=>{const c=CH[i],n=chN(i);return `<button class="mn ch" ${n?`onclick="readCh(${i})"`:"disabled"}><span class="mi">${bn(k+1)}</span><span><b>${c}</b><small>${n?bn(n)+L("টি প্রশ্ন"," questions"):L("শীঘ্রই আসছে","Coming soon")}</small></span></button>`};
 function studyBody(sid){const sb=sid==="mcq"?DEPT:subjects().find(x=>x.id===sid);
 const soon=`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`;if(!sb)return soon;
-const gs=sb.g.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?uIdx("dept_nt"):sb.g.flatMap(x=>uIdx(x[0]));
-if(!gs.length&&!nts.length)return soon;
-let h=`<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>`;
+let sg=sb.g,bar="";if(sb.tabs){const cur=sb.g.some(x=>x[0]===SUBS.mt)?SUBS.mt:sb.g[0][0];sg=sb.g.filter(x=>x[0]===cur);bar=`<div class="sub">${sb.g.map(x=>`<button class="${x[0]===cur?"on":""}" onclick="setInner('${x[0]}')">${L(...x[1])}</button>`).join("")}</div>`}
+const gs=sg.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?uIdx("dept_nt"):sg.flatMap(x=>uIdx(x[0]));
+if(!gs.length&&!nts.length)return bar+soon;
+let h=bar+`<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>`;
 if(nts.length)h+=`<div class="grp">📘 ${L(...sb.nt)}</div>`+nts.map(unitBtn).join("")+(gs.length?`<div class="grp">📝 ${L("MCQ অনুশীলন","MCQ practice")}</div>`:"");
 gs.forEach(x=>{if(gs.length>1)h+=`<div class="grp">${L(...x[1])}</div>`;h+=chIdx(x[0]).map(chBtn).join("")});
 return h}
