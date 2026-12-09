@@ -290,7 +290,7 @@ function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
 function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
 /* ---- চাকরির বিজ্ঞপ্তি (ডিপ্লোমা / এইচএসসি সমমান) ---- */
 let JOBS=null,JOBT=0,JOBF="all";
-function jobsBody(){return `<div class="card"><b>💼 ${L("চাকরির বিজ্ঞপ্তি","Job circulars")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("ডিপ্লোমা ইন ইঞ্জিনিয়ারিং ও এইচএসসি/সমমান যোগ্যতার সরকারি-বেসরকারি নিয়োগ বিজ্ঞপ্তি। আবেদনের আগে মূল বিজ্ঞপ্তি ও শেষ তারিখ অবশ্যই যাচাই করুন।","Government and private circulars for Diploma in Engineering and HSC-level candidates. Always verify the original circular and deadline before applying.")}</small></div><div class="sub" id="jobF"></div><div id="jobBox"><div class="card" style="text-align:center;padding:24px 14px">${L("লোড হচ্ছে...","Loading...")}</div></div>`}
+function jobsBody(){return `<div class="card"><b>💼 ${L("চাকরির বিজ্ঞপ্তি","Job circulars")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("টেলিটক ও বিডিজবসের সরাসরি আবেদন লিংকসহ নিয়োগ বিজ্ঞপ্তি। আবেদনের আগে যোগ্যতা ও শেষ তারিখ অবশ্যই যাচাই করুন।","Circulars with direct apply links on Teletalk and BDJobs. Always verify eligibility and the deadline before applying.")}</small></div><div class="sub" id="jobF"></div><div id="jobBox"><div class="card" style="text-align:center;padding:24px 14px">${L("লোড হচ্ছে...","Loading...")}</div></div>`}
 async function loadJobs(force){
 if(JOBS&&!force&&Date.now()-JOBT<300000)return renderJobs();
 try{const r=await call({action:"jobs",token:store.get("mv_tok")||""});
@@ -307,15 +307,15 @@ new MutationObserver(()=>{if(window._jbT)return;window._jbT=setTimeout(()=>{wind
 function jobFilter(f){JOBF=f;renderJobs()}
 function renderJobs(){
 const box=$("jobBox"),fb=$("jobF");if(!box||!fb||!JOBS)return;try{localStorage.setItem("mv_jobseen",String(Math.max(0,...JOBS.map(j=>j.d))))}catch(e){}paintJobBadge();
-const TY={govt:L("সরকারি","Govt"),private:L("বেসরকারি","Private"),other:L("অন্যান্য","Other")};
-fb.innerHTML=[["all",L("সব","All")],["govt",TY.govt],["private",TY.private]].map(x=>`<button class="${JOBF===x[0]?"on":""}" onclick="jobFilter('${x[0]}')">${x[1]}</button>`).join("");
+const TY={teletalk:L("টেলিটক","Teletalk"),bdjobs:L("বিডিজবস","BDJobs")};
+fb.innerHTML=[["all",L("সব","All")],["teletalk",TY.teletalk],["bdjobs",TY.bdjobs]].map(x=>`<button class="${JOBF===x[0]?"on":""}" onclick="jobFilter('${x[0]}')">${x[1]}</button>`).join("");
 const list=JOBS.filter(j=>JOBF==="all"||j.y===JOBF).filter(j=>!j.e||j.e>Date.now()),now=Date.now(),fd=ms=>new Date(ms).toLocaleDateString(LANG==="en"?"en-GB":"bn-BD",{day:"numeric",month:"short",year:"numeric"});
 const lk="flex:1;display:block;text-align:center;padding:11px 8px;border-radius:12px;font-weight:700;text-decoration:none;font-size:14px";
 box.innerHTML=list.length?list.map(j=>{
 const nw=now-j.d<3*864e5,left=j.e?Math.ceil((j.e-now)/864e5):0,urgent=j.e&&left<=3;
-const dl=j.e?`<div style="margin-top:8px;font-weight:700;color:${urgent?"var(--no)":"var(--mu)"}">\u23F3 ${L("শেষ তারিখ","Deadline")}: ${esc(fd(j.e))}${left<=0?" ("+L("আজই শেষ","last day")+")":" ("+L(bn(left)+" দিন বাকি",left+" days left")+")"}</div>`:`<div style="margin-top:8px;color:var(--mu);font-size:13px">${L("শেষ তারিখ: বিজ্ঞপ্তিতে দেখুন","Deadline: see the circular")}</div>`;
-const btn=`<div style="display:flex;gap:8px;margin-top:12px"><a href="${esc(j.l)}" target="_blank" rel="noopener noreferrer" style="${lk};border:1px solid var(--pr);color:var(--pr)">\uD83D\uDCC4 ${L("বিজ্ঞপ্তি দেখুন","View circular")}</a>${j.a?`<a href="${esc(j.a)}" target="_blank" rel="noopener noreferrer" style="${lk};background:var(--pr);color:#fff">\u270D\uFE0F ${L("আবেদন করুন","Apply")}</a>`:""}</div>`;
-return `<div class="card"><b style="display:block;line-height:1.45">${nw?`<span style="color:var(--no);font-size:12px">\uD83C\uDD95 </span>`:""}${esc(j.t)}</b><small style="display:block;color:var(--mu);margin-top:6px">${esc(TY[j.y]||TY.other)} \u00B7 ${esc(j.s||"")} \u00B7 ${esc(fd(j.d))}</small>${dl}${btn}</div>`}).join(""):`<div class="card"><p class="viva-note">${L("এখন এই বিভাগে কোনো বিজ্ঞপ্তি নেই। পরে আবার দেখুন।","No circulars in this category right now. Check back later.")}</p></div>`}
+const dl=j.e?`<div style="margin-top:8px;font-weight:700;color:${urgent?"var(--no)":"var(--mu)"}">\u23F3 ${L("শেষ তারিখ","Deadline")}: ${esc(fd(j.e))}${left<=0?" ("+L("আজই শেষ","last day")+")":" ("+L(bn(left)+" দিন বাকি",left+" days left")+")"}</div>`:`<div style="margin-top:8px;color:var(--mu);font-size:13px">${L("শেষ তারিখ: আবেদন পেজে দেখুন","Deadline: see the apply page")}</div>`;
+const btn=`<div style="display:flex;gap:8px;margin-top:12px"><a href="${esc(j.a)}" target="_blank" rel="noopener noreferrer" style="${lk};background:var(--pr);color:#fff">\u270D\uFE0F ${L(TY[j.y]+"-এ আবেদন করুন","Apply on "+TY[j.y])}</a></div>`;
+return `<div class="card"><b style="display:block;line-height:1.45">${nw?`<span style="color:var(--no);font-size:12px">\uD83C\uDD95 </span>`:""}${esc(j.t)}</b><small style="display:block;color:var(--mu);margin-top:6px">${esc(TY[j.y]||"")} \u00B7 ${esc(fd(j.d))}</small>${dl}${btn}</div>`}).join(""):`<div class="card"><p class="viva-note">${L("এখন এই বিভাগে কোনো বিজ্ঞপ্তি নেই। পরে আবার দেখুন।","No circulars in this category right now. Check back later.")}</p></div>`}
 function units(){openTab("dp","unit")}
 function vivaHome(){openTab("vv")}
 function bcsHome(){openTab("nd","bcs")}
