@@ -189,11 +189,17 @@ const SUBJ=[
 {id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
 const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"],["dept_nt"]],nt:["অধ্যায়ভিত্তিক নোট","Chapter notes"]};
 function subjects(){const known=new Set(["dept","dept_nt","dept_fm"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
-const out=SUBJ.slice(); /* তালিকার সব বিষয় সবসময় দেখায়; ডেটা না থাকলে "শীঘ্রই আসছে" */
-const oth=[...new Set(CH.map((_,i)=>chGroup(i)).concat(UNITS.map(uG)))].filter(g=>!known.has(g));
+const out=SUBJ.map(s=>Object.assign({},s,{g:s.g.slice()}));
+const GA=[[/math|stat|গণিত|পরিসংখ্যান/i,"math",["সাধারণ গণিত","General Math"]],[/^eng|ইংরেজি|ইংলিশ|grammar/i,"eng",["ইংলিশ","English"]],[/^bn|bangla|বাংলা/i,"bn",["বাংলা","Bangla"]],[/^gk|general|সাধারণ/i,"gk",["সাধারণ জ্ঞান","General Knowledge"]]];
+const unk=[...new Set(CH.map((_,i)=>chGroup(i)).concat(UNITS.map(uG)))].filter(g=>!known.has(g));
+const oth=[];
+unk.forEach(g=>{const a=GA.find(x=>x[0].test(g)),sb=a&&out.find(o=>o.id===a[1]);
+if(!sb){oth.push(g);return}
+if(sb.g.length===1&&!sb.g[0][1])sb.g[0]=[sb.g[0][0],a[2]];
+sb.g.push([g,/stat|পরিসংখ্যান/i.test(g)?["পরিসংখ্যান","Statistics"]:[g,g]])});
 if(oth.length)out.push({id:"oth",ic:"📚",t:["অন্যান্য","Other"],g:oth.map(g=>[g,[g,g]]),nt:["নোট","Notes"]});
 return out}
-const subjOfGroup=g=>[DEPT].concat(SUBJ).find(s=>s.g.some(x=>x[0]===g))||{id:"oth"};
+const subjOfGroup=g=>[DEPT].concat(subjects()).find(s=>s.g.some(x=>x[0]===g))||{id:"oth"};
 const chIdx=g=>CH.map((_,i)=>i).filter(i=>chGroup(i)===g);
 let TAB="";try{TAB=localStorage.getItem("mv_tab")||""}catch(e){}
 const SUBS=(()=>{const d={nd:"bcs",dp:"mcq",ex:"pre"};try{return Object.assign(d,JSON.parse(localStorage.getItem("mv_subs")||"{}"))}catch(e){return d}})();
