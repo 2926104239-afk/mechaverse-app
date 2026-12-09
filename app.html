@@ -264,7 +264,7 @@ show(`<div id="home"><div class="hh"><div class="hk">BAKIR's Mechaverse</div><sm
 ${tot?`<div class="hbar">${seg.filter(x=>x[0]).map(x=>`<i style="flex:${x[0]};background:${x[1]}"></i>`).join("")}</div>`:""}
 <div class="hl">${seg.map(x=>`<span><u style="background:${x[1]}"></u>${x[2]} ${N(x[0])}</span>`).join("")}<span>📘 ${N(nts)} ${L("নোট","notes")}</span></div></div>
 ${liveBar()}${updBanner()}${tgCard()}
-<div class="tabs h4" role="tablist">${tab("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"),N(mcqO)+" "+L("প্রশ্ন","Qs"))}${tab("dp","⚙️",L("ডিপার্টমেন্ট","Dept"),N(mcqD)+" "+L("প্রশ্ন","Qs"))}${tab("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"),N(vv)+" "+L("প্রশ্ন","Qs"))}${tab("ex","📝",L("এক্সাম","Exam"),L("মডেল টেস্ট","Mock tests"))}</div>
+<div class="tabs h4" role="tablist">${tab("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"),N(mcqO)+" "+L("প্রশ্ন","Qs"))}${tab("dp","⚙️",L("ডিপার্টমেন্ট","Dept"),N(mcqD)+" "+L("প্রশ্ন","Qs"))}${tab("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"),N(vv)+" "+L("প্রশ্ন","Qs"))}${tab("ex","📝",L("এক্সাম","Exam"),L("মডেল টেস্ট","Mock tests"))}${tab("jb","💼",L("চাকরি","Jobs"),L("নতুন বিজ্ঞপ্তি","New circulars"))}</div>
 <input class="viva-search hsr" type="search" placeholder="🔍 ${L("টপিক বা বিষয় খুঁজুন...","Search topics or subjects...")}" oninput="hsFilter(this.value)">
 <p id="hsE" class="viva-note">${L("কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।","Nothing found. Try other words.")}</p>
 ${sec(1,"📚",L("নন ডিপার্টমেন্ট","Non-Department"),N(mcqO)+" "+qU,nd.map(card).join(""))}
@@ -274,20 +274,39 @@ ${sec(4,"📝",L("এক্সাম","Exam"),"",ex(4,"📝",L("প্রিল�
 </div>`,null)}
 
 function menu(){if(HOME)return homePage();CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
-const T=["nd","dp","vv","ex"].includes(TAB)?TAB:"dp";
+const T=["nd","dp","vv","ex","jb"].includes(TAB)?TAB:"dp";
 const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")],["fm","🧮",L("বেসিক নোটস","Basic Notes")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
 const tb=(k,ic,t)=>`<button class="${T===k?"on":""}" onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}</button>`;
 let s=SUBS[T],sub="";
 if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">${defs[T].map(x=>`<button class="${s===x[0]?"on":""}" onclick="setSub('${x[0]}')">${x[1]} ${x[2]}</button>`).join("")}</div>`}
-const key=defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
-const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,fm:()=>uIdx("dept_fm").length?unitsBody("dept_fm"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
+const key=T==="jb"?"jb":defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
+const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,fm:()=>uIdx("dept_fm").length?unitsBody("dept_fm"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,jb:jobsBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<button class="hb" onclick="goHome()">🏠 ${L("হোম","Home")}</button>
-${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
+${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}${tb("jb","💼",L("চাকরি","Jobs"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
-else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva()}}
+else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva();if(key==="jb")loadJobs()}}
 function openTab(t,s){HOME=false;TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
 function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
 function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
+/* ---- চাকরির বিজ্ঞপ্তি (ডিপ্লোমা / এইচএসসি সমমান) ---- */
+let JOBS=null,JOBT=0,JOBF="all";
+function jobsBody(){return `<div class="card"><b>💼 ${L("চাকরির বিজ্ঞপ্তি","Job circulars")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("ডিপ্লোমা ইন ইঞ্জিনিয়ারিং ও এইচএসসি/সমমান যোগ্যতার সরকারি-বেসরকারি নিয়োগ বিজ্ঞপ্তি। আবেদনের আগে মূল বিজ্ঞপ্তি ও শেষ তারিখ অবশ্যই যাচাই করুন।","Government and private circulars for Diploma in Engineering and HSC-level candidates. Always verify the original circular and deadline before applying.")}</small></div><div class="sub" id="jobF"></div><div id="jobBox"><div class="card" style="text-align:center;padding:24px 14px">${L("লোড হচ্ছে...","Loading...")}</div></div>`}
+async function loadJobs(force){
+if(JOBS&&!force&&Date.now()-JOBT<300000)return renderJobs();
+try{const r=await call({action:"jobs",token:store.get("mv_tok")||""});
+if(r.ok){JOBS=r.jobs||[];JOBT=Date.now();if(CUR===menu&&TAB==="jb")renderJobs()}
+else if(r.err==="session")loadFail({session:true});
+else throw 0}
+catch(e){const b=$("jobBox");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="loadJobs(1)">${L("আবার চেষ্টা করুন","Try again")}</button></div>`}}
+function jobFilter(f){JOBF=f;renderJobs()}
+function renderJobs(){
+const box=$("jobBox"),fb=$("jobF");if(!box||!fb||!JOBS)return;
+const TY={govt:L("সরকারি","Govt"),private:L("বেসরকারি","Private"),other:L("অন্যান্য","Other")};
+fb.innerHTML=[["all",L("সব","All")],["govt",TY.govt],["private",TY.private]].map(x=>`<button class="${JOBF===x[0]?"on":""}" onclick="jobFilter('${x[0]}')">${x[1]}</button>`).join("");
+const list=JOBS.filter(j=>JOBF==="all"||j.y===JOBF),now=Date.now();
+box.innerHTML=list.length?list.map(j=>{
+const dt=new Date(j.d).toLocaleDateString(LANG==="en"?"en-GB":"bn-BD",{day:"numeric",month:"short",year:"numeric"}),nw=now-j.d<3*864e5;
+return `<a class="card" style="display:block;color:inherit;text-decoration:none" href="${esc(j.l)}" target="_blank" rel="noopener noreferrer"><b style="display:block;line-height:1.45">${nw?`<span style="color:var(--no);font-size:12px">🆕 </span>`:""}${esc(j.t)}</b><small style="display:block;color:var(--mu);margin-top:6px">${esc(TY[j.y]||TY.other)} · ${esc(j.s||"")} · ${esc(dt)}</small></a>`}).join(""):`<div class="card"><p class="viva-note">${L("এখন এই বিভাগে কোনো বিজ্ঞপ্তি নেই। পরে আবার দেখুন।","No circulars in this category right now. Check back later.")}</p></div>`}
 function units(){openTab("dp","unit")}
 function vivaHome(){openTab("vv")}
 function bcsHome(){openTab("nd","bcs")}
