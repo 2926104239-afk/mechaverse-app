@@ -95,6 +95,33 @@ input,textarea{-webkit-user-select:text;user-select:text}
 textarea.viva-search{min-height:130px;resize:vertical}
 html,body{overscroll-behavior-y:contain}
 .live{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(128,128,128,.25);font-size:.85rem;text-align:center}
+.hh{background:#151a33;color:#fff;border-radius:22px;padding:20px 18px 16px;margin-bottom:12px}
+.hh .hk{font-size:22px;font-weight:800;letter-spacing:.2px}.hh small{color:#b6bbdc;display:block;margin-top:2px}
+.hh .hn{display:flex;align-items:baseline;gap:10px;margin:16px 0 12px;flex-wrap:wrap}.hh .hn b{font-size:46px;line-height:1;font-weight:800}.hh .hn span{color:#c9cdea;font-size:14px;line-height:1.4;flex:1;min-width:150px}
+.hbar{display:flex;gap:3px;height:10px;border-radius:99px;overflow:hidden}.hbar i{display:block;min-width:4px;transform-origin:left;animation:gr .9s ease both}
+@keyframes gr{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.hbar i{animation:none}}
+.hl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;font-size:13px;color:#d8dbf2}.hl span{display:flex;align-items:center;gap:6px}.hl u{display:inline-block;width:9px;height:9px;border-radius:50%}
+.tabs.h4 button{padding:10px 2px}.tabs.h4 em{font-style:normal;font-size:11px;font-weight:600;color:var(--mu);margin-top:1px}
+.hb{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:8px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:700;font-size:14px}
+.hsr{margin:0 0 4px}
+.hs{display:flex;align-items:center;gap:10px;margin:22px 2px 10px}.hs .hi{font-size:20px}.hs b{font-size:17px}.hs .tt{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--a);background:var(--at);padding:3px 11px;border-radius:99px}
+.s1{--a:#5b4bd5;--at:rgba(91,75,213,.14)}.s2{--a:#0a8aa8;--at:rgba(10,138,168,.15)}.s3{--a:#d9731a;--at:rgba(217,115,26,.15)}.s4{--a:#d6457a;--at:rgba(214,69,122,.15)}
+.sj{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--a);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.sj summary,.sj .sm{display:flex;align-items:center;gap:12px;padding:13px 14px;list-style:none;cursor:pointer}.sj summary::-webkit-details-marker{display:none}
+.sj .si{font-size:22px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--at);border-radius:13px}
+.sj .sn{flex:1;min-width:0}.sj .sn b{display:block;font-size:16px;line-height:1.35}.sj .sn small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.sj .mb{display:block;height:4px;border-radius:99px;background:var(--bd);margin-top:8px;overflow:hidden}.sj .mb i{display:block;height:100%;background:var(--a);border-radius:99px}
+.sj .sc{text-align:right}.sj .sc b{display:block;font-size:20px;color:var(--a);line-height:1.1}.sj .sc small{font-size:11.5px;color:var(--mu)}
+.sj summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);margin:0 4px 4px 2px;transition:transform .2s}.sj[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.sj.soon{opacity:.6;cursor:default}.sj.soon .sm{cursor:default}
+.sj .sb{padding:2px 12px 14px;border-top:1px solid var(--bd)}.sj .gl{font-size:12.5px;font-weight:700;color:var(--mu);margin:12px 4px 2px}
+.tp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 6px;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--tx);font:inherit;font-size:15px}.tp span{flex:1;line-height:1.45}
+.tp b{font-size:12.5px;color:var(--a);background:var(--at);padding:2px 10px;border-radius:99px;white-space:nowrap}.tp:disabled{opacity:.55}
+.sj .go{display:block;width:100%;margin-top:12px;padding:11px;border:0;border-radius:12px;background:var(--a);color:#fff;font:inherit;font-weight:700}
+.exr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:16px;border:1px solid var(--bd);border-left:4px solid var(--a);background:var(--card);color:var(--tx);font:inherit}
+.exr .si{font-size:22px;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--at);border-radius:13px}.exr b{display:block;font-size:16px}.exr small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px;line-height:1.5}
+#hsE{display:none;text-align:center;padding:24px 10px}
 </style>
 </head>
 <body>
@@ -158,7 +185,7 @@ const uIdx=g=>UNITS.map((_,i)=>i).filter(i=>uG(UNITS[i])===g);
 const SUBJ=[
 {id:"eng",ic:"🔤",t:["ইংলিশ","English"],g:[["eng"]],nt:["ব্যাকরণ নোট","Grammar notes"]},
 {id:"bn",ic:"📕",t:["বাংলা","Bangla"],g:[["bn1",["১ম পত্র","Paper 1"]],["bn2",["২য় পত্র","Paper 2"]]],nt:["নোট","Notes"]},
-{id:"math",ic:"🧮",t:["গণিত","Math"],tabs:1,g:[["math",["সাধারণ গণিত","General Math"]],["math_stat",["পরিসংখ্যান","Statistics"]]],nt:["নোট","Notes"]},
+{id:"math",ic:"🧮",t:["গণিত","Math"],g:[["math"]],nt:["নোট","Notes"]},
 {id:"gk",ic:"🌍",t:["সাধারণ জ্ঞান","General Knowledge"],g:[["gk_bd",["বাংলাদেশ","Bangladesh"]],["gk_int",["আন্তর্জাতিক","International"]]],nt:["নোট","Notes"]}];
 const DEPT={id:"mcq",ic:"📖",t:["ডিপার্টমেন্ট","Department"],g:[["dept"],["dept_nt"]],nt:["অধ্যায়ভিত্তিক নোট","Chapter notes"]};
 function subjects(){const known=new Set(["dept","dept_nt","dept_fm"]);SUBJ.forEach(s=>s.g.forEach(x=>known.add(x[0])));
@@ -198,9 +225,47 @@ function nbToggle(){nbSet(!$("nb").classList.contains("min"))}
 try{if(localStorage.getItem("mv_nbmin")==="1")nbSet(true)}catch(e){}
 function show(html,back,keep){A.innerHTML=html;BK=back||null;$("nb").style.display=back?"flex":"none";if(!keep)window.scrollTo(0,0)}
 function goBack(){if(S.running&&!confirm(L("পরীক্ষা ছেড়ে বের হবেন? উত্তর হারিয়ে যাবে।","Leave the exam? Your answers will be lost.")))return;if(S.running){clearInterval(S.t);S.running=false;S.i=0}if(BK)BK();else menu()}
-function goHome(){if(S.running&&!confirm(L("পরীক্ষা ছেড়ে বের হবেন? উত্তর হারিয়ে যাবে।","Leave the exam? Your answers will be lost.")))return;clearInterval(S.t);S.running=false;menu()}
+function goHome(){if(S.running&&!confirm(L("পরীক্ষা ছেড়ে বের হবেন? উত্তর হারিয়ে যাবে।","Leave the exam? Your answers will be lost.")))return;clearInterval(S.t);S.running=false;HOME=true;menu()}
 function splash(){CUR=splash;clearInterval(S.t);show(`<div class="splash"><div class="sp1">Welcome to</div><div class="sp2">BAKIR's Mechaverse</div><small>Mechanical Engineering | Power Engineering</small></div>`,null);setTimeout(()=>{if(document.querySelector(".splash"))menu()},1800)}
-function menu(){CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
+let HOME=true;
+function hsFilter(v){v=(v||"").trim().toLowerCase();let vis=0;document.querySelectorAll("#home .sj:not(.soon)").forEach(d=>{let any=!v;const sm=v&&d.querySelector("summary").textContent.toLowerCase().includes(v);d.querySelectorAll(".tp").forEach(r=>{const m=!v||sm||r.textContent.toLowerCase().includes(v);r.style.display=m?"":"none";if(m&&v)any=true});if(sm)any=true;d.style.display=any?"":"none";if(v)d.open=any;if(any)vis++});const e=$("hsE");if(e)e.style.display=v&&!vis?"block":"none"}
+function homePage(){CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
+const sm=a=>a.reduce((x,y)=>x+y,0),N=bn,dG=g=>g==="dept"||g==="dept_nt";
+const allCh=CH.map((_,i)=>i),dCh=allCh.filter(i=>dG(chGroup(i))),oCh=allCh.filter(i=>!dG(chGroup(i)));
+const mcqD=sm(dCh.map(chN)),mcqO=sm(oCh.map(chN))+BCSTOT,vv=sm(VIVA_CATS.map((_,i)=>vcN(i))),nts=UNITS.length,tot=mcqD+mcqO+vv;
+const chT=i=>({t:CH[i],k:String(CH[i]).trim(),n:chN(i),js:`readCh(${i})`});
+const unT=i=>({t:UNITS[i].title,k:String(UNITS[i].title).trim(),js:`readUnit(${i})`});
+const card=(o)=>{const tn=o.topics.length,nn=o.notes.length;
+if(!tn&&!nn)return `<div class="sj soon"><div class="sm"><span class="si">${o.ic}</span><span class="sn"><b>${o.t}</b><small>${L("শীঘ্রই আসছে","Coming soon")}</small></span></div></div>`;
+const nk=new Set(o.notes.map(x=>x.k)),meta=(tn?`📝 ${N(tn)} ${o.tl||L("টপিক","topics")}`:"")+(nn?`${tn?"&emsp;":""}📘 ${N(nn)} ${L("নোট","notes")}`:"");
+return `<details class="sj" ${o.open?"open":""}><summary><span class="si">${o.ic}</span><span class="sn"><b>${o.t}</b><small>${meta}</small><span class="mb"><i style="width:${o.p}%"></i></span></span><span class="sc"><b>${N(o.cnt)}</b><small>${o.unit}</small></span></summary><div class="sb">${nn?`<div class="gl">📘 ${L("নোট","Notes")}</div>`+o.notes.map(x=>`<button class="tp" onclick="${x.js}"><span>${x.t}</span></button>`).join(""):""}${tn?`<div class="gl">📝 ${o.tl2||L("MCQ টপিক","MCQ topics")}</div>`+o.topics.map(x=>`<button class="tp" ${x.n?`onclick="${x.js}"`:"disabled"}><span>${x.t}${nk.has(x.k)?" 📘":""}</span><b>${x.n?N(x.n):L("শীঘ্রই","Soon")}</b></button>`).join(""):""}<button class="go" onclick="${o.go}">${L("সব দেখুন","Open all")}</button></div></details>`};
+const prog=a=>{const m=Math.max(1,...a.map(x=>x.cnt));a.forEach(x=>x.p=Math.round(x.cnt/m*100));return a};
+const qU=L("প্রশ্ন","questions"),nU=L("নোট","notes");
+const sbOpt=(sb,go)=>{const chs=sb.g.flatMap(x=>chIdx(x[0])),ns=sb.id==="mcq"?uIdx("dept_nt"):sb.g.flatMap(x=>uIdx(x[0]));return{ic:sb.ic,t:L(...sb.t),topics:chs.map(chT),notes:ns.map(unT),cnt:sm(chs.map(chN)),unit:qU,go}};
+const bcs={ic:"🏛️",t:"BCS",topics:BCS_SECS.map((c,i)=>({t:bsec(i),k:"",n:bcsN(i),js:"bcsHome()"})),notes:[],cnt:BCSTOT,unit:qU,go:"bcsHome()",tl:L("বিভাগ","sections"),tl2:L("বিভাগসমূহ","Sections")};
+const nd=prog([bcs].concat(subjects().map(sb=>sbOpt(sb,`openTab('nd','${sb.id}')`))).filter(Boolean));
+const noteOnly=(ic,t,g,go)=>{const ns=uIdx(g);return{ic,t,topics:[],notes:ns.map(unT),cnt:ns.length,unit:nU,go}};
+const dp=prog([sbOpt(DEPT,"openTab('dp','mcq')"),noteOnly("📐",L("এককের ধারণা","Units"),"dept","openTab('dp','unit')"),noteOnly("🧮",L("বেসিক নোটস","Basic Notes"),"dept_fm","openTab('dp','fm')")]);
+const vc=prog([{ic:"💬",t:L("ভাইভা প্রশ্নব্যাংক","Viva question bank"),topics:VIVA_CATS.map((c,i)=>({t:c,k:"",n:vcN(i),js:"vivaHome()"})),notes:[],cnt:vv,unit:qU,go:"vivaHome()",tl:L("বিভাগ","categories"),tl2:L("বিভাগসমূহ","Categories"),open:true}]);
+const sec=(c,ic,t,tt,body)=>`<div class="s${c}"><div class="hs"><span class="hi">${ic}</span><b>${t}</b>${tt?`<span class="tt">${tt}</span>`:""}</div>${body}</div>`;
+const tab=(k,ic,t,s)=>`<button onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}<em>${s}</em></button>`;
+const seg=[[mcqO,"#8f84ff",L("নন-ডিপার্টমেন্ট","Non-Dept")],[mcqD,"#32c1de",L("ডিপার্টমেন্ট","Dept")],[vv,"#ffb454",L("ভাইভা","Viva")]];
+const ex=(c,ic,t,d,js)=>`<button class="exr s${c}" onclick="${js}"><span class="si">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`;
+show(`<div id="home"><div class="hh"><div class="hk">BAKIR's Mechaverse</div><small>${L("কী করতে চান?","What would you like to do?")}</small>
+<div class="hn"><b>${N(tot)}</b><span>${L("প্রশ্ন, উত্তর ও ব্যাখ্যাসহ এক জায়গায়","questions with answers and explanations, all in one place")}</span></div>
+${tot?`<div class="hbar">${seg.filter(x=>x[0]).map(x=>`<i style="flex:${x[0]};background:${x[1]}"></i>`).join("")}</div>`:""}
+<div class="hl">${seg.map(x=>`<span><u style="background:${x[1]}"></u>${x[2]} ${N(x[0])}</span>`).join("")}<span>📘 ${N(nts)} ${L("নোট","notes")}</span></div></div>
+${liveBar()}${updBanner()}${tgCard()}
+<div class="tabs h4" role="tablist">${tab("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"),N(mcqO)+" "+L("প্রশ্ন","Qs"))}${tab("dp","⚙️",L("ডিপার্টমেন্ট","Dept"),N(mcqD)+" "+L("প্রশ্ন","Qs"))}${tab("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"),N(vv)+" "+L("প্রশ্ন","Qs"))}${tab("ex","📝",L("এক্সাম","Exam"),L("মডেল টেস্ট","Mock tests"))}</div>
+<input class="viva-search hsr" type="search" placeholder="🔍 ${L("টপিক বা বিষয় খুঁজুন...","Search topics or subjects...")}" oninput="hsFilter(this.value)">
+<p id="hsE" class="viva-note">${L("কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।","Nothing found. Try other words.")}</p>
+${sec(1,"📚",L("নন ডিপার্টমেন্ট","Non-Department"),N(mcqO)+" "+qU,nd.map(card).join(""))}
+${sec(2,"⚙️",L("ডিপার্টমেন্ট","Department"),N(mcqD)+" "+qU,dp.map(card).join(""))}
+${sec(3,"💬",L("ভাইভা প্রশ্ন","Viva Q&A"),N(vv)+" "+qU,vc.map(card).join(""))}
+${sec(4,"📝",L("এক্সাম","Exam"),"",ex(4,"📝",L("প্রিলি পরীক্ষা","Prelim exam"),L(`${N(mcqD+mcqO)}টি MCQ থেকে নিজের সময় ও নম্বর ঠিক করে পরীক্ষা দিন`,`Take a test from ${N(mcqD+mcqO)} MCQs with your own time and marks`),"openTab('ex','pre')")+ex(4,"🎤",L("ভাইভা পরীক্ষা","Viva exam"),L(`${N(vv)}টি প্রশ্ন, ${N(VIVA_CATS.length)}টি বিভাগ। বোর্ডের মতো একের পর এক প্রশ্ন`,`${N(vv)} questions in ${N(VIVA_CATS.length)} categories, asked one after another`),"openTab('ex','vexam')"))}
+</div>`,null)}
+
+function menu(){if(HOME)return homePage();CUR=menu;POS=["menu"];clearInterval(S.t);S.running=false;
 const T=["nd","dp","vv","ex"].includes(TAB)?TAB:"dp";
 const defs={nd:[["bcs","🏛️","BCS"]].concat(subjects().map(x=>[x.id,x.ic,L(...x.t)])),dp:[["mcq","📖","MCQ"],["unit","📐",L("এককের ধারণা","Units")],["fm","🧮",L("বেসিক নোটস","Basic Notes")]],ex:[["pre","📝",L("প্রিলি","Prelim")],["vexam","🎤",L("ভাইভা","Viva")]]};
 const tb=(k,ic,t)=>`<button class="${T===k?"on":""}" onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}</button>`;
@@ -208,14 +273,13 @@ let s=SUBS[T],sub="";
 if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">${defs[T].map(x=>`<button class="${s===x[0]?"on":""}" onclick="setSub('${x[0]}')">${x[1]} ${x[2]}</button>`).join("")}</div>`}
 const key=defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
 const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,fm:()=>uIdx("dept_fm").length?unitsBody("dept_fm"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
-show(`<div class="hero"><h2 style="margin:0 0 4px">BAKIR's Mechaverse</h2><small>${L("কী করতে চান?","What would you like to do?")}</small></div>
+show(`<button class="hb" onclick="goHome()">🏠 ${L("হোম","Home")}</button>
 ${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva()}}
-function openTab(t,s){TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
+function openTab(t,s){HOME=false;TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
 function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
-function setInner(g){SUBS.mt=g;openTab("nd")}
-function study(g){const sb=subjOfGroup(g);if(sb.tabs)SUBS.mt=g;sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
+function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
 function units(){openTab("dp","unit")}
 function vivaHome(){openTab("vv")}
 function bcsHome(){openTab("nd","bcs")}
@@ -340,7 +404,7 @@ function reportPage(msg){CUR=()=>reportPage(msg);POS=["menu"];show(`<div class="
 async function sendReport(){const m=$("rpT").value.trim();if(m.length<5)return alert(L("সমস্যাটি একটু বিস্তারিত লিখুন","Please describe the problem a bit more"));
 $("rpB").disabled=true;$("rpB").textContent=L("পাঠানো হচ্ছে...","Sending...");
 try{const r=await call({action:"report",token:store.get("mv_tok")||"",msg:m,ctx:(POS&&POS[0])||""});
-if(r.ok){show(`<div class="card" style="text-align:center;padding:28px 14px"><div style="font-size:42px">✅</div><p><b>${L("ধন্যবাদ! রিপোর্ট পাঠানো হয়েছে।","Thank you! Your report was sent.")}</b></p><button class="btn" onclick="menu()">${L("হোমে যান","Go home")}</button></div>`,null)}
+if(r.ok){show(`<div class="card" style="text-align:center;padding:28px 14px"><div style="font-size:42px">✅</div><p><b>${L("ধন্যবাদ! রিপোর্ট পাঠানো হয়েছে।","Thank you! Your report was sent.")}</b></p><button class="btn" onclick="goHome()">${L("হোমে যান","Go home")}</button></div>`,null)}
 else if(r.err==="session"){store.del("mv_tok");store.del("mv_exp");loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."))}
 else reportPage(r.err||L("পাঠানো যায়নি","Could not send"))}
 catch(e){reportPage(NET())}}
@@ -348,10 +412,9 @@ const unitBtn=i=>{const u=UNITS[i];return `<button class="mn ch" onclick="readUn
 const chBtn=(i,k)=>{const c=CH[i],n=chN(i);return `<button class="mn ch" ${n?`onclick="readCh(${i})"`:"disabled"}><span class="mi">${bn(k+1)}</span><span><b>${c}</b><small>${n?bn(n)+L("টি প্রশ্ন"," questions"):L("শীঘ্রই আসছে","Coming soon")}</small></span></button>`};
 function studyBody(sid){const sb=sid==="mcq"?DEPT:subjects().find(x=>x.id===sid);
 const soon=`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`;if(!sb)return soon;
-let sg=sb.g,bar="";if(sb.tabs){const cur=sb.g.some(x=>x[0]===SUBS.mt)?SUBS.mt:sb.g[0][0];sg=sb.g.filter(x=>x[0]===cur);bar=`<div class="sub">${sb.g.map(x=>`<button class="${x[0]===cur?"on":""}" onclick="setInner('${x[0]}')">${L(...x[1])}</button>`).join("")}</div>`}
-const gs=sg.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?uIdx("dept_nt"):sg.flatMap(x=>uIdx(x[0]));
-if(!gs.length&&!nts.length)return bar+soon;
-let h=bar+`<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>`;
+const gs=sb.g.filter(x=>chIdx(x[0]).length),nts=sb.id==="mcq"?uIdx("dept_nt"):sb.g.flatMap(x=>uIdx(x[0]));
+if(!gs.length&&!nts.length)return soon;
+let h=`<p class="viva-note" style="margin:0 2px 10px">${L("একটি অধ্যায়ে চাপ দিন, উত্তর ও ব্যাখ্যাসহ পড়ুন","Tap a chapter to read with answers and explanations")}</p>`;
 if(nts.length)h+=`<div class="grp">📘 ${L(...sb.nt)}</div>`+nts.map(unitBtn).join("")+(gs.length?`<div class="grp">📝 ${L("MCQ অনুশীলন","MCQ practice")}</div>`:"");
 gs.forEach(x=>{if(gs.length>1)h+=`<div class="grp">${L(...x[1])}</div>`;h+=chIdx(x[0]).map(chBtn).join("")});
 return h}
