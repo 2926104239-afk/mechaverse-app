@@ -60,8 +60,10 @@ footer{margin-top:30px;padding:22px 0;border-top:1px solid var(--bd);color:var(-
 <div class="c"><b>📐 এককের ধারণা</b><span>মৌলিক থেকে যৌগিক রাশি, একক রূপান্তর ও মাত্রা বিশ্লেষণ।</span></div>
 <div class="c"><b>🏛️ BCS Question Bank</b><span>১০ম–৫০তম বিসিএস প্রিলিমিনারি, <b style="display:inline" data-s="bcs">৫২০০+</b> প্রশ্ন, বিভাগ অনুযায়ী খোঁজার সুবিধা।</span></div>
 <div class="c"><b>📝 প্রিলি মডেল টেস্ট</b><span>সময়, নম্বর ও নেগেটিভ মার্কিং নিজের মতো ঠিক করে পরীক্ষা দিন।</span></div>
+<div class="c"><b>💼 চাকরির বিজ্ঞপ্তি</b><span>সরকারি (টেলিটক) ও বেসরকারি (বিডিজবস) চাকরির বিজ্ঞপ্তি, সরাসরি আবেদন লিংকসহ। ডিপ্লোমা ও ফ্রেশার/অভিজ্ঞতা অনুযায়ী ফিল্টার করা যায়।<span id="jobsNow" style="display:none"> এখন চলমান <b style="display:inline" data-s="jobs"></b>টি।</span></span></div>
 <div class="c"><b>🔍 সার্চ ও ভাষা বদল</b><span>প্রশ্ন খুঁজুন, শব্দ সিলেক্ট করে সার্চ করুন, বাংলা ও ইংরেজি বেছে নিন।</span></div>
 </div></section>
+<section id="newsSec" style="display:none"><h2>🆕 সর্বশেষ আপডেট</h2><div id="news"></div></section>
 <section><h2>বিষয়সমূহ</h2><div class="chips" id="subs"></div><p style="color:var(--mu);font-size:14px">নতুন বিষয় যোগ হলে এখানে নিজে থেকেই দেখা যাবে।</p></section>
 <section><h2>কীভাবে শুরু করবেন</h2><div class="st">
 <div class="c"><div><b>অ্যাপ ইনস্টল করুন বা ব্রাউজারে খুলুন</b><span>APK ডাউনলোড করে ইনস্টল করুন (প্রয়োজনে ফোনের সেটিংসে "এই উৎস থেকে ইনস্টল করার অনুমতি" দিন), অথবা সরাসরি ব্রাউজারে খুলুন।</span></div></div>
@@ -104,6 +106,20 @@ function drawSubs(s){
   Object.keys(g).forEach(function(k){if(!used[k]&&g[k].q>0)h+=chip(k.replace(/_/g," "),bnd(g[k].q)+"টি",false)});
   el.innerHTML=h;
 }
+function drawNews(n){
+  var sec=document.getElementById("newsSec"),box=document.getElementById("news");
+  if(!sec||!box||!n||!n.length)return;
+  box.innerHTML="";
+  n.forEach(function(x){
+    var d=document.createElement("div");d.className="c";d.style.marginBottom="10px";
+    var t=document.createElement("span");t.style.color="var(--tx)";t.textContent=x.t;
+    d.appendChild(t);
+    if(x.d){var m=document.createElement("small");m.style.cssText="display:block;color:var(--mu);margin-top:2px";
+      var dt=new Date(x.d+6*36e5),MN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];m.textContent=bnd(dt.getUTCDate())+" "+MN[dt.getUTCMonth()]+" "+bnd(dt.getUTCFullYear());d.appendChild(m)}
+    box.appendChild(d);
+  });
+  sec.style.display="block";
+}
 drawSubs(null);
 (function(){
   function bn(n){return String(n).replace(/\d/g,function(d){return"০১২৩৪৫৬৭৮৯"[d]})}
@@ -115,6 +131,8 @@ drawSubs(null);
     if(s.viva>0)put("viva",bn(s.viva));
     if(s.bcs>0)put("bcs",round(s.bcs));
     drawSubs(s);
+    if(s.jobs&&s.jobs.all>0){put("jobs",bn(s.jobs.all));var jn=document.getElementById("jobsNow");if(jn)jn.style.display="inline"}
+    drawNews(s.news);
   }).catch(function(){})}catch(e){}
 })();
 </script>
