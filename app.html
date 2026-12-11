@@ -318,10 +318,7 @@ im.src="https://drive.google.com/thumbnail?id="+encodeURIComponent(j.g)+"&sz=w16
 function cpLink(ix,b){const j=(window._jl||[])[ix];if(!j)return;const u=j.a,ok=()=>{b.textContent=L("✅ কপি হয়েছে","✅ Copied")};
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,()=>cpOld(u,ok))}else cpOld(u,ok)}
 function cpOld(u,ok){const t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){prompt("Copy:",u)}t.remove()}
-function aHref(j){const u=String(j.a||"");
-if(j.y==="bdjobs"&&/android/i.test(navigator.userAgent)){const m=u.match(/^https?:\/\/([^\/]+)(\/.*)$/);
-if(m)return"intent://"+m[1]+m[2].replace(/#.*$/,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(u)+";end"}
-return u}
+function aHref(j){return String(j.a||"")}
 function renderJobs(){
 const box=$("jobBox"),fb=$("jobF");if(!box||!fb||!JOBS)return;try{localStorage.setItem("mv_jobseen",String(Math.max(0,...JOBS.map(j=>j.d))))}catch(e){}paintJobBadge();
 const TY={teletalk:L("টেলিটক","Teletalk"),bdjobs:L("বিডিজবস","BDJobs")};
