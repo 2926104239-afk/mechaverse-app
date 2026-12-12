@@ -142,6 +142,7 @@ html,body{overscroll-behavior-y:contain}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #nb{border-radius:22px;margin:0 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 8px 24px rgba(0,0,0,.25);border:1px solid var(--bd);bottom:0}
 @media(prefers-reduced-motion:reduce){.tl,.gr,#nh .hero,#nh .q{animation:none}}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.cc{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;display:flex;flex-direction:column;animation:up .5s both .15s}.cc b{font-size:15px}.cc p{margin:8px 0 12px;font-size:13px;color:var(--mu);line-height:1.6;flex:1}.cb{border:0;border-radius:12px;padding:11px;color:#fff;font:inherit;font-weight:700;background:linear-gradient(135deg,var(--a),var(--b));transition:transform .15s}.cb:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -257,6 +258,10 @@ let HOME=true;
 const HSN=x=>String(x||"").toLowerCase().replace(/[\s.\-_,()]/g,"");
 const HSA={eng:"english ইংরেজি ইংলিশ grammar ব্যাকরণ",bn:"bangla bengali বাংলা ভাষা সাহিত্য",math:"math maths mathematics গণিত অংক অঙ্ক",gk:"gk g.k general knowledge generalknowledge সাধারণ জ্ঞান সাধারণজ্ঞান জিকে",mcq:"dept department ডিপার্টমেন্ট mcq",bcs:"bcs বিসিএস bcs",unit:"unit units একক এককের ধারণা",fm:"basic notes fm বেসিক নোটস formula ফর্মুলা",viva:"viva ভাইভা interview ইন্টারভিউ"};
 function hsFilter(v){v=HSN(v);let vis=0;document.querySelectorAll("#home .sj:not(.soon)").forEach(d=>{let any=!v;const sm=v&&HSN(d.querySelector("summary").textContent+" "+(d.dataset.k||"")).includes(v);d.querySelectorAll(".tp").forEach(r=>{const m=!v||sm||HSN(r.textContent).includes(v);r.style.display=m?"":"none";if(m&&v)any=true});if(sm)any=true;d.style.display=any?"":"none";if(v)d.open=any;if(any)vis++});const e=$("hsE");if(e)e.style.display=v&&!vis?"block":"none"}
+function CG(){const tn={nd:L("নন-ডিপার্টমেন্ট","Non-Dept"),dp:L("ডিপার্টমেন্ট","Dept"),vv:L("ভাইভা","Viva"),ex:L("এক্সাম","Exam"),jb:L("চাকরি","Jobs")},sn={mcq:"MCQ",bcs:"BCS",pre:L("প্রিলি","Prelim"),vexam:L("ভাইভা পরীক্ষা","Viva exam"),unit:L("এককের ধারণা","Units"),fm:L("বেসিক নোটস","Basic notes")};
+let t=TAB,done=false;try{done=localStorage.getItem("mv_goal")===new Date().toDateString()}catch(e){}
+const s=t&&SUBS[t]||"",ok=t&&tn[t],lab=ok?tn[t]+(s?" · "+(sn[s]||s):""):L("এখনো শুরু করেননি","Not started yet"),go=ok?`openTab('${t}'${s?`,'${s}'`:""})`:"openTab('nd','bcs')";
+return `<div class="cg"><div class="cc"><b>↻ ${L("চালিয়ে যান","Continue Learning")}</b><p>${lab}</p><button class="cb" style="--a:#0ea5e9;--b:#38bdf8" data-go="${go}" onclick="tap(this)">${L("চালিয়ে যান","Continue")} →</button></div><div class="cc"><b>◎ ${L("আজকের লক্ষ্য","Today's Goal")}</b><p>${done?L("✅ আজকের লক্ষ্য পূরণ! স্ট্রিক চলছে 🔥","✅ Goal done today! Streak going 🔥"):L("আজ অন্তত একটি প্র্যাকটিস সেশন বা মক টেস্ট দিন।","Do at least one practice session or mock test today.")}</p><button class="cb" style="--a:#14b8a6;--b:#2dd4bf" data-go="openTab('ex','pre')" onclick="tap(this)">${L("শুরু করুন","Start practice")} →</button></div></div>`}
 const TCOL=["#2563eb,#38bdf8","#16a34a,#4ade80","#f97316,#fbbf24","#7c3aed,#a78bfa","#0891b2,#2dd4bf","#db2777,#f472b6"];
 function tile(o,i){const c=TCOL[i%6].split(","),k=((o.al||"")+" "+o.t+" "+(o.topics||[]).concat(o.notes||[]).map(x=>x.t).join(" ")).replace(/"/g,"&quot;");
 return `<button class="tl" data-k="${k}" data-go="${o.go}" style="--a:${c[0]};--b:${c[1]};--d:${i*60}ms" onclick="tap(this)"><span class="ti2">${o.ic}</span><span><b>${o.t}</b><small>${bn(o.cnt)} ${o.unit}</small></span><i>›</i></button>`}
@@ -291,7 +296,7 @@ const sec=(c,ic,t,tt,body)=>`<div class="s${c}"><div class="hs"><span class="hi"
 const tab=(k,ic,t,s)=>`<button onclick="setTab('${k}')"><span class="ti">${ic}</span>${t}<em>${s}</em></button>`;
 const seg=[[mcqO,"#8f84ff",L("নন-ডিপার্টমেন্ট","Non-Dept")],[mcqD,"#32c1de",L("ডিপার্টমেন্ট","Dept")],[vv,"#ffb454",L("ভাইভা","Viva")]];
 const ex=(c,ic,t,d,js)=>`<button class="exr s${c}" onclick="${js}"><span class="si">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`;
-show(`<div id="home">${NH(N,tot,nts,vv,VIVA_CATS.length)}
+show(`<div id="home">${NH(N,tot,nts,vv,VIVA_CATS.length)}${CG()}
 ${liveBar()}${updBanner()}${tgCard()}
 <input class="viva-search hsr" type="search" placeholder="🔍 ${L("টপিক বা বিষয় খুঁজুন...","Search topics or subjects...")}" oninput="hsT(this.value)">
 <p id="hsE" class="viva-note">${L("কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।","Nothing found. Try other words.")}</p>
@@ -313,7 +318,7 @@ show(`<button class="hb" onclick="goHome()">🏠 ${L("হোম","Home")}</butto
 ${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}${tb("jb","💼",L("চাকরি","Jobs"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva();if(key==="jb")loadJobs()}}
-function openTab(t,s){HOME=false;TAB=t;if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
+function openTab(t,s){HOME=false;TAB=t;try{if(t!=="jb")localStorage.setItem("mv_goal",new Date().toDateString())}catch(e){}if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
 function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
 function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
 /* ---- চাকরির বিজ্ঞপ্তি (ডিপ্লোমা / এইচএসসি সমমান) ---- */
