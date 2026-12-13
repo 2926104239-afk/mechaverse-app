@@ -144,6 +144,22 @@ html,body{overscroll-behavior-y:contain}
 #nb{border-radius:22px;margin:0 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 8px 24px rgba(0,0,0,.25);border:1px solid var(--bd);bottom:0}
 @media(prefers-reduced-motion:reduce){.tl,.gr,#nh .hero,#nh .q{animation:none}}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.cc{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;display:flex;flex-direction:column;animation:up .5s both .15s}.cc b{font-size:15px}.cc p{margin:8px 0 12px;font-size:13px;color:var(--mu);line-height:1.6;flex:1}.cb{border:0;border-radius:12px;padding:11px;color:#fff;font:inherit;font-weight:700;background:linear-gradient(135deg,var(--a),var(--b));transition:transform .15s}.cb:active{transform:scale(.94)}
+
+.jt input,.jfil select{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit}
+.jseg{display:flex;gap:4px;margin:8px 0;padding:4px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.jseg button,.jchips button{border:0;background:none;color:var(--mu);font:inherit;font-weight:700;cursor:pointer;border-radius:10px;padding:8px 12px}
+.jseg button{flex:1}.jseg .on,.jchips .on{background:var(--pr);color:#fff}
+.jchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.jchips button{flex:none;border:1px solid var(--bd);border-radius:20px;background:var(--card);font-size:13px}
+.jfil{margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:10px 14px}.jfil summary{cursor:pointer;font-weight:700}
+.jfil label{display:block;margin-top:10px;font-size:13px;color:var(--mu)}
+.jbar{display:flex;justify-content:space-between;align-items:center;min-height:34px;margin:6px 2px;font-size:13px;color:var(--mu)}.jbar button{border:0;background:none;color:var(--pr);font:inherit;font-weight:700;cursor:pointer}
+.card.jc{border-left:4px solid var(--bd)}.card.jc.red{border-left-color:var(--no)}.card.jc.amb{border-left-color:#d97706}.card.jc.grn{border-left-color:#16a34a}
+.jm{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}.jm em{font-style:normal;font-weight:700;color:var(--pr)}
+.jc h3{margin:6px 0 2px;font-size:16px;line-height:1.4}.jc p{margin:0;font-size:14px;color:var(--mu)}
+.jtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.jtags span{font-size:12px;padding:2px 9px;border:1px solid var(--bd);border-radius:20px}
+.jdl{margin-top:8px;font-size:13px;font-weight:700;color:var(--mu)}.jc.red .jdl{color:var(--no)}
+.jact{display:flex;gap:6px;margin-top:12px}.jact>*{flex:1;text-align:center;padding:10px 4px;border:1px solid var(--bd);border-radius:10px;background:none;color:var(--tx);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}.jact .go{flex:1.6;background:var(--pr);border-color:var(--pr);color:#fff}
+.jnote{font-size:12px;color:var(--mu);text-align:center}
 </style>
 </head>
 <body>
@@ -358,16 +374,21 @@ function jobMatch(j){if(JOBD!=="all"&&!(j.e&&j.e-Date.now()<=+JOBD*864e5))return
 const t=jNorm(j.t),h=HSN(t),c=JCAT.find(o=>o[0]===JOBC);
 if(c&&c[3]&&!new RegExp(jNorm(c[3].source)).test(t))return false;
 return jNorm(JOBK).split(/\s+/).map(HSN).filter(Boolean).every(w=>h.includes(w))}
-function jobSearch(){JOBK=$("jobK").value.trim();JOBC=$("jobC").value;JOBD=$("jobD").value;$("jobK").blur();renderJobs()}
-function jobClear(){JOBK="";JOBC="all";JOBD="all";$("jobK").value="";$("jobC").value="all";$("jobD").value="all";renderJobs()}
-function jobSearchBox(){return `<div class="card"><b>🔍 ${L("বিজ্ঞপ্তি খুঁজুন","Search circulars")}</b>
-<label class="f" style="display:block;margin-top:10px">${L("কি-ওয়ার্ড লিখুন","Keyword")}<input id="jobK" class="viva-search" type="search" enterkeyhint="search" value="${esc(JOBK).replace(/"/g,"&quot;")}" placeholder="${L("এখানে লিখুন...","Type here...")}" onkeydown="if(event.key==='Enter')jobSearch()"></label>
-<label class="f" style="display:block">${L("ক্যাটাগরি বাছাই করুন","Category")}<select id="jobC" class="viva-cat" style="width:100%">${JCAT.map(o=>`<option value="${o[0]}" ${JOBC===o[0]?"selected":""}>${L(o[1],o[2])}</option>`).join("")}</select></label>
-<label class="f" style="display:block">${L("আবেদনের শেষ তারিখ","Deadline")}<select id="jobD" class="viva-cat" style="width:100%">${JDL.map(o=>`<option value="${o[0]}" ${JOBD===o[0]?"selected":""}>${L(o[1],o[2])}</option>`).join("")}</select></label>
-<button type="button" class="btn" style="width:100%;margin-top:10px" onclick="jobSearch()">${L("সার্চ করুন","Search")}</button>
-<button type="button" class="btn g" style="width:100%;margin-top:8px" onclick="jobClear()">${L("মুছে ফেলুন","Clear")}</button>
-<small style="display:block;color:var(--mu);margin-top:10px">${L("টিপস: প্রতিষ্ঠান বা পদের নাম অল্প কথায় লিখুন, যেমন বিদ্যুৎ, রেলওয়ে, BPSC।","Tip: type a short organisation or post name, e.g. Railway, BPSC.")}</small></div>`}
-function jobsBody(){return `<div class="card"><b>💼 ${L("চাকরির বিজ্ঞপ্তি","Job circulars")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("টেলিটক ও বিডিজবসের সরাসরি আবেদন লিংকসহ নিয়োগ বিজ্ঞপ্তি। আবেদনের আগে যোগ্যতা ও শেষ তারিখ অবশ্যই যাচাই করুন।","Circulars with direct apply links on Teletalk and BDJobs. Always verify eligibility and the deadline before applying.")}</small></div>${jobSearchBox()}<div class="sub" id="jobF"></div><div id="jobXs"></div><div id="jobBox"><div class="card" style="text-align:center;padding:24px 14px">${L("লোড হচ্ছে...","Loading...")}</div></div>`}
+function jobType(v){JOBF=v;renderJobs()}
+function jobCat(v){JOBC=v;renderJobs()}
+function jobKey(v){JOBK=v.trim();renderJobs()}
+function jobDl(v){JOBD=v;renderJobs()}
+function jobClear(){JOBK="";JOBF=JOBC=JOBD=JOBQ=JOBX="all";$("jobK").value="";["jobD","jobE","jobX"].forEach(i=>$(i).value="all");renderJobs()}
+function jobSel(id,label,list,val,fn){return `<label>${label}<select id="${id}" onchange="${fn}(this.value)">${list.map(o=>`<option value="${o[0]}" ${val===o[0]?"selected":""}>${L(o[1],o[2])}</option>`).join("")}</select></label>`}
+function jobsBody(){const XP=[["all","যেকোনো","Any"],["0","ফ্রেশার","Fresher"]].concat([1,2,3,5].map(n=>[String(n),bn(n)+" বছর পর্যন্ত","Up to "+n+(n>1?" years":" year")]));
+const ED=[["all","যেকোনো","Any"]].concat(EDU.slice(1));
+return `<div class="jt"><input id="jobK" type="search" enterkeyhint="search" aria-label="${L("চাকরি খুঁজুন","Search jobs")}" placeholder="${L("পদ বা প্রতিষ্ঠান লিখে খুঁজুন","Search post or organisation")}" value="${esc(JOBK).replace(/"/g,"&quot;")}" oninput="jobKey(this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+<div id="jobF" class="jseg"></div><div id="jobCats" class="jchips"></div>
+<details class="jfil"><summary>⚙️ ${L("আরও ফিল্টার","More filters")} <span id="jobFn"></span></summary><div>
+${jobSel("jobE",L("যোগ্যতা","Qualification"),ED,JOBQ,"jobEdu")}${jobSel("jobX",L("অভিজ্ঞতা","Experience"),XP,JOBX,"jobExp")}${jobSel("jobD",L("আবেদনের শেষ তারিখ","Deadline"),JDL,JOBD,"jobDl")}</div></details>
+<div id="jobBar" class="jbar" role="status"></div></div>
+<div id="jobBox"><div class="card" style="text-align:center;padding:24px 14px">${L("লোড হচ্ছে...","Loading...")}</div></div>
+<p class="jnote">${L("আবেদনের আগে যোগ্যতা ও শেষ তারিখ অবশ্যই যাচাই করুন।","Verify eligibility and the deadline before applying.")}</p>`}
 async function loadJobs(force){
 if(JOBS&&!force&&Date.now()-JOBT<300000)return renderJobs();
 try{const r=await call({action:"jobs",token:store.get("mv_tok")||""});
@@ -399,17 +420,26 @@ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.write
 function cpOld(u,ok){const t=document.createElement("textarea");t.value=u;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){prompt("Copy:",u)}t.remove()}
 function aHref(j){return String(j.a||"")}
 function renderJobs(){
-const box=$("jobBox"),fb=$("jobF");if(!box||!fb||!JOBS)return;try{localStorage.setItem("mv_jobseen",String(Math.max(0,...JOBS.map(j=>j.d))))}catch(e){}paintJobBadge();
-const TY={teletalk:L("টেলিটক","Teletalk"),bdjobs:L("বিডিজবস","BDJobs")};
-fb.innerHTML=[["all",L("সব","All")],["teletalk",L("\uD83C\uDFDB\uFE0F সরকারি চাকরি","\uD83C\uDFDB\uFE0F Govt Job")],["bdjobs",L("\uD83C\uDFE2 বেসরকারি চাকরি","\uD83C\uDFE2 Private Job")]].map(x=>`<button class="${JOBF===x[0]?"on":""}" onclick="jobFilter('${x[0]}')">${x[1]}</button>`).join("");
-{const xs=$("jobXs");if(xs)xs.innerHTML=`<select onchange="jobEdu(this.value)" style="margin:0 0 12px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--pr);background:var(--card);color:var(--tx);font:inherit;font-weight:700">${EDU.map(o=>`<option value="${o[0]}" ${JOBQ===o[0]?"selected":""}>${L(o[1],o[2])}</option>`).join("")}</select><select onchange="jobExp(this.value)" style="margin:0 0 12px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--pr);background:var(--card);color:var(--tx);font:inherit;font-weight:700">${[["all",L("\uD83E\uDDD1\u200D\uD83D\uDCBC অভিজ্ঞতা: সব","Experience: any")],["0",L("\uD83C\uDF31 ফ্রেশার (অভিজ্ঞতা লাগবে না)","\uD83C\uDF31 Fresher (no experience)")],["1",L("১ বছর পর্যন্ত","Up to 1 year")],["2",L("২ বছর পর্যন্ত","Up to 2 years")],["3",L("৩ বছর পর্যন্ত","Up to 3 years")],["5",L("৫ বছর পর্যন্ত","Up to 5 years")]].map(o=>`<option value="${o[0]}" ${JOBX===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`}
-const list=JOBS.filter(j=>JOBF==="all"||j.y===JOBF).filter(j=>JOBQ==="all"||jobQ(j).includes(JOBQ)).filter(j=>JOBX==="all"||(j.xn!=null&&j.xn<=+JOBX)).filter(j=>!j.e||j.e>Date.now()).filter(jobMatch).sort((a,b)=>JOBD==="all"?0:a.e-b.e),now=Date.now(),fd=ms=>new Date(ms).toLocaleDateString(LANG==="en"?"en-GB":"bn-BD",{day:"numeric",month:"short",year:"numeric"});
-const lk="flex:1;display:block;text-align:center;padding:11px 8px;border-radius:12px;font-weight:700;text-decoration:none;font-size:14px";
-window._jl=list;const found=JOBK||JOBC!=="all"||JOBD!=="all"?`<p class="viva-note" role="status">${L(bn(list.length)+"টি বিজ্ঞপ্তি পাওয়া গেছে",list.length+" circulars found")}</p>`:"";box.innerHTML=found+(list.length?list.map((j,ix)=>{
-const nw=now-j.d<3*864e5,left=j.e?Math.ceil((j.e-now)/864e5):0,urgent=j.e&&left<=3;
-const dl=j.e?`<div style="margin-top:8px;font-weight:700;color:${urgent?"var(--no)":"var(--mu)"}">\u23F3 ${L("শেষ তারিখ","Deadline")}: ${esc(fd(j.e))}${left<=0?" ("+L("আজই শেষ","last day")+")":" ("+L(bn(left)+" দিন বাকি",left+" days left")+")"}</div>`:`<div style="margin-top:8px;color:var(--mu);font-size:13px">${L("শেষ তারিখ: আবেদন পেজে দেখুন","Deadline: see the apply page")}</div>`;
-const btn=`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${j.g?`<button type="button" onclick="openCirc(${ix})" style="${lk};border:1.5px solid var(--pr);color:var(--pr);background:none;cursor:pointer;font-family:inherit">\uD83D\uDDBC\uFE0F ${L("বিজ্ঞপ্তি দেখুন","View circular")}</button>`:""}${j.n?`<a href="${esc(j.n)}" target="_blank" rel="noopener noreferrer" style="${lk};border:1.5px solid var(--mu);color:var(--mu)">\uD83D\uDCC4 PDF</a>`:""}<a href="${esc(aHref(j))}" target="_blank" rel="noopener noreferrer" style="${lk};flex-basis:100%;background:var(--pr);color:#fff">\u270D\uFE0F ${L(TY[j.y]+"-এ আবেদন করুন","Apply on "+TY[j.y])}</a>${j.y==="bdjobs"?`<button type="button" onclick="cpLink(${ix},this)" style="flex-basis:100%;border:0;background:none;color:var(--mu);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline">\uD83D\uDD17 ${L("লিংক কপি করুন","Copy link")}</button>`:""}</div>`;
-return `<div class="card"><b style="display:block;line-height:1.45">${nw?`<span style="color:var(--no);font-size:12px">\uD83C\uDD95 </span>`:""}${esc(j.t)}</b><small style="display:block;color:var(--mu);margin-top:6px">${(q=>q.length?"\uD83C\uDF93 "+q.map(c=>{const e=EDU.find(o=>o[0]===c);return e?L(e[1],e[2]):c}).join(", ")+" \u00B7 ":"")(jobQ(j))}${esc(TY[j.y]||"")} \u00B7 ${esc(fd(j.d))}</small>${j.xn!=null?`<div style="margin-top:6px;font-size:13px;color:var(--mu)">\uD83E\uDDD1\u200D\uD83D\uDCBC ${L("অভিজ্ঞতা","Experience")}: ${j.xx!=null?bn(+(+j.xn).toFixed(1))+"–"+bn(+(+j.xx).toFixed(1))+L(" বছর"," yrs"):(j.xn===0?L("ফ্রেশার চলবে","Freshers welcome"):L("কমপক্ষে "+bn(+(+j.xn).toFixed(1))+" বছর","At least "+(+(+j.xn).toFixed(1))+" yrs"))}</div>`:""}${dl}${btn}</div>`}).join(""):`<div class="card"><p class="viva-note">${L("এখন এই বিভাগে কোনো বিজ্ঞপ্তি নেই। পরে আবার দেখুন।","No circulars in this category right now. Check back later.")}</p></div>`)}
+const box=$("jobBox"),fb=$("jobF"),cb=$("jobCats");if(!box||!fb||!cb||!JOBS)return;try{localStorage.setItem("mv_jobseen",String(Math.max(0,...JOBS.map(j=>j.d))))}catch(e){}paintJobBadge();
+const TY={teletalk:L("টেলিটক","Teletalk"),bdjobs:L("বিডিজবস","BDJobs")},now=Date.now();
+const chip=(on,fn,v,t)=>`<button type="button" class="${on?"on":""}" aria-pressed="${on}" onclick="${fn}('${v}')">${t}</button>`;
+fb.innerHTML=[["all",L("সব","All")],["teletalk",L("সরকারি","Govt")],["bdjobs",L("বেসরকারি","Private")]].map(x=>chip(JOBF===x[0],"jobType",x[0],x[1])).join("");
+const sx=cb.scrollLeft;cb.innerHTML=JCAT.map(c=>chip(JOBC===c[0],"jobCat",c[0],L(c[1],c[2]))).join("");cb.scrollLeft=sx;
+const list=JOBS.filter(j=>JOBF==="all"||j.y===JOBF).filter(j=>JOBQ==="all"||jobQ(j).includes(JOBQ)).filter(j=>JOBX==="all"||(j.xn!=null&&j.xn<=+JOBX)).filter(j=>!j.e||j.e>now).filter(jobMatch).sort((a,b)=>JOBD==="all"?0:a.e-b.e);
+const n=[JOBQ,JOBX,JOBD].filter(v=>v!=="all").length;$("jobFn").textContent=n?"("+L(bn(n),n)+")":"";
+const any=n||JOBK||JOBF!=="all"||JOBC!=="all";
+$("jobBar").innerHTML=`<span>${L(bn(list.length)+"টি বিজ্ঞপ্তি",list.length+" circulars")}</span>${any?`<button type="button" onclick="jobClear()">${L("সব ফিল্টার মুছুন","Clear filters")}</button>`:""}`;
+const fd=ms=>new Date(ms).toLocaleDateString(LANG==="en"?"en-GB":"bn-BD",{day:"numeric",month:"short"});
+const xp=j=>j.xn==null?"":j.xx!=null?L(bn(+(+j.xn).toFixed(1))+"–"+bn(+(+j.xx).toFixed(1))+" বছর",+(+j.xn).toFixed(1)+"–"+ +(+j.xx).toFixed(1)+" yrs"):j.xn===0?L("ফ্রেশার","Freshers"):L(bn(+(+j.xn).toFixed(1))+"+ বছর",+(+j.xn).toFixed(1)+"+ yrs");
+window._jl=list;box.innerHTML=list.length?list.map((j,ix)=>{
+const t=String(j.t||""),k=t.lastIndexOf(" — "),title=k>0?t.slice(0,k):t,org=k>0?t.slice(k+3):"";
+const left=j.e?Math.ceil((j.e-now)/864e5):0,cls=!j.e?"":left<=3?"red":left<=7?"amb":"grn";
+const tags=jobQ(j).map(c=>{const e=EDU.find(o=>o[0]===c);return e?L(e[1],e[2]):c}).concat(xp(j)||[]);
+return `<article class="card jc ${cls}"><div class="jm"><span>${esc(TY[j.y]||"")} · ${esc(fd(j.d))}</span>${now-j.d<3*864e5?`<em>${L("নতুন","New")}</em>`:""}</div>
+<h3>${esc(title)}</h3>${org?`<p>${esc(org)}</p>`:""}
+<div class="jtags">${tags.map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+<div class="jdl">${j.e?`⏳ ${L(bn(left)+" দিন বাকি",left+(left>1?" days left":" day left"))} · ${esc(fd(j.e))}`:L("শেষ তারিখ আবেদন পেজে দেখুন","See apply page for deadline")}</div>
+<div class="jact"><a class="go" href="${esc(aHref(j))}" target="_blank" rel="noopener noreferrer">${L("আবেদন করুন","Apply")}</a>${j.g?`<button type="button" onclick="openCirc(${ix})">${L("বিজ্ঞপ্তি","Circular")}</button>`:""}${j.n?`<a href="${esc(j.n)}" target="_blank" rel="noopener noreferrer">PDF</a>`:""}${j.y==="bdjobs"?`<button type="button" onclick="cpLink(${ix},this)">${L("লিংক কপি","Copy link")}</button>`:""}</div></article>`}).join(""):`<div class="card"><p class="viva-note">${any?L("কিছু পাওয়া যায়নি। ফিল্টার কমিয়ে দেখুন।","Nothing matched. Try fewer filters."):L("এখন কোনো বিজ্ঞপ্তি নেই। পরে আবার দেখুন।","No circulars right now. Check back later.")}</p></div>`}
 function units(){openTab("dp","unit")}
 function vivaHome(){openTab("vv")}
 function bcsHome(){openTab("nd","bcs")}
