@@ -773,30 +773,45 @@ window.addEventListener("focus",enforceExpiry);document.addEventListener("visibi
 function savePos(){try{if(POS&&!S.running)store.set("mv_pos",JSON.stringify({p:POS,y:window.scrollY,t:Date.now()}))}catch(e){}}
 function restorePos(){try{const o=JSON.parse(store.get("mv_pos")||"null");store.del("mv_pos");if(!o||!o.p||Date.now()-o.t>1800000)return false;const fn={menu,study,readCh,vivaHome,examSetup,units,readUnit,bcsHome}[o.p[0]];if(!fn)return false;fn(o.p[1]);setTimeout(()=>window.scrollTo(0,o.y||0),60);return true}catch(e){return false}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)savePos()});window.addEventListener("pagehide",savePos);
-/* সার্কুলার থেকে প্রস্তুতি: আগের পরীক্ষা অনুযায়ী আনুমানিক ছাঁচ। নম্বর বদলাতে শুধু PREP বদলান। */
+/* প্রতিষ্ঠানভিত্তিক মডেল টেস্ট। নম্বর/সময় বদলাতে শুধু PREP বদলান। est:1 = আনুমানিক, w:1 = লিখিত (MCQ নয়), ng না দিলে ব্যবহারকারীর সেটিং চলে। */
+const PG={bu:["🏗️ বুয়েট প্যাটার্ন","BUET pattern"],bp:["🏛️ BPSC প্যাটার্ন","BPSC pattern"],nt:["🎓 NTRCA প্যাটার্ন","NTRCA pattern"],ot:["🧩 অন্যান্য","Others"]};
+const SG={dp:["ডিপার্টমেন্ট","Department",["dept"]],bn:["বাংলা","Bangla",["bn1","bn2"]],en:["ইংরেজি","English",["eng"]],gk:["সাধারণ জ্ঞান","GK",["gk_bd","gk_int"]],mt:["গণিত","Math",["math"]],ma:["গণিত ও মানসিক দক্ষতা","Math & mental ability",["math"]],pw:["পাওয়ার সেক্টর","Power sector",["dept"]],ic:["সাধারণ জ্ঞান ও আইসিটি","GK & ICT",["gk_bd","gk_int"]]};
+const sc=(k,n)=>SG[k].concat(n),NO=/(?!)/;
 const PREP={
- pb:{n:["পেট্রোবাংলা (কারিগরি)","Petrobangla (technical)"],re:/পেট্রোবাংলা|petrobangla|তিতাস|বাখরাবাদ|কর্ণফুলী গ্যাস|জালালাবাদ|পশ্চিমাঞ্চল গ্যাস|সুন্দরবন গ্যাস|বাপেক্স|bapex|titas/i,tm:90,
-  sec:[["বিভাগীয়","Department",["dept"],40],["বাংলা","Bangla",["bn1","bn2"],15],["ইংরেজি","English",["eng"],15],["গণিত","Math",["math"],15],["সাধারণ জ্ঞান","GK",["gk_bd","gk_int"],15]]},
- breb:{n:["পল্লী বিদ্যুৎ AJE প্রিলি","Palli Bidyut AJE prelim"],re:/(পল্লী বিদ্যুৎ|পল্লী বিদ্যুত|পবিস|BREB).*(জুনিয়র ইঞ্জিনিয়ার|junior engineer)|(জুনিয়র ইঞ্জিনিয়ার|junior engineer).*(পল্লী বিদ্যুৎ|পবিস|BREB)/i,tm:60,
-  sec:[["সাধারণ জ্ঞান ও আইসিটি","GK & ICT",["gk_bd","gk_int"],38],["গণিত","Math",["math"],25],["ইংরেজি","English",["eng"],10],["বাংলা","Bangla",["bn1","bn2"],7]]}
+ bu1:{g:"bu",n:["প্যাটার্ন-০১ (১০০)","Pattern-1 (100)"],o:"PGCB, DPDC, BPDB, APSCL, RPCL-Norinco, CPGCBL, EGCB",re:/পাওয়ার গ্র[িী]ড|ডিপিডিসি|ঢাকা পাওয়ার ডিস্ট্রিবিউশন|বিদ্যুৎ উন্নয়ন বোর্ড|আশুগঞ্জ|নরিনকো|সেন্ট্রাল পাওয়ার|ইলেকট্রিসিটি জেনারেশন|PGCB|DPDC|BPDB|APSCL|CPGCBL|EGCB|norinco/i,tm:90,sec:[sc("bn",10),sc("en",10),sc("gk",10),sc("ma",20),sc("pw",10),sc("dp",40)]},
+ bu2:{g:"bu",n:["প্যাটার্ন-০২ (৬০)","Pattern-2 (60)"],o:"BGDCL, KGDCL, RPGCL, SGFL, JGTDSL, PGCL",re:/বাখরাবাদ|কর্ণফুলী গ্যাস|রূপান্তরিত|সিলেট গ্যাস|জালালাবাদ|পশ্চিমাঞ্চল গ্যাস|সুন্দরবন গ্যাস|BGDCL|KGDCL|RPGCL|SGFL|JGTDSL|PGCL/i,tm:90,sec:[sc("bn",6),sc("en",6),sc("gk",8),sc("dp",40)]},
+ pb:{g:"bu",est:1,n:["ব্যতিক্রম: পেট্রোবাংলা, তিতাস, বাপেক্স (১০০)","Exception: Petrobangla, Titas, BAPEX (100)"],o:"NPCBL, TGDCL, BAPEX, CoxDA, ডাটা সেন্টার",re:/পেট্রোবাংলা|petrobangla|তিতাস|বাপেক্স|bapex|titas|TGDCL/i,tm:90,sec:[sc("dp",40),sc("bn",15),sc("en",15),sc("mt",15),sc("gk",15)]},
+ bp1:{g:"bp",n:["প্রিলি MCQ (১০০)","Prelim MCQ (100)"],o:"সড়ক ও জনপথ, রেলপথ, বস্ত্র ও পাট মন্ত্রণালয় ইত্যাদি",ng:0.5,re:/সড়ক ও জনপথ|সড়ক পরিবহন|রেলওয়ে|রেলপথ|শিল্প মন্ত্রণালয়|কারিগরি শিক্ষা অধিদপ্তর|জনস্বাস্থ্য প্রকৌশল|শিক্ষা প্রকৌশল|BPSC/i,tm:60,sec:[sc("bn",20),sc("en",20),sc("gk",20),sc("dp",40)]},
+ bp2:{g:"bp",n:["প্রিলি MCQ (২০০)","Prelim MCQ (200)"],o:"BPSC, ১০০০ জনের বেশি আবেদন হলে",ng:0.5,re:NO,tm:120,sec:[sc("bn",40),sc("en",40),sc("gk",40),sc("dp",80)]},
+ bpw:{g:"bp",w:1,n:["লিখিত (২০০)","Written (200)"],re:NO,tm:210,sec:[sc("bn",40),sc("en",40),sc("gk",40),sc("dp",80)]},
+ nt1:{g:"nt",est:1,n:["প্রিলি MCQ (১০০)","Prelim MCQ (100)"],o:"NTRCA ইন্সট্রাক্টর/ট্রেড পদ",ng:0.25,re:/বেসরকারি শিক্ষক|বেসরকারী শিক্ষক|NTRCA|এনটিআরসিএ/i,tm:60,sec:[sc("bn",25),sc("en",25),sc("mt",25),sc("gk",25)]},
+ ot1:{g:"ot",est:1,n:["সাধারণ মডেল (৮০)","General model (80)"],o:"DPI, MIST, DUET ভ্যানুর অন্যান্য সংস্থা",ng:0.25,re:NO,tm:60,sec:[sc("bn",10),sc("en",10),sc("gk",10),sc("dp",50)]},
+ breb:{g:"ot",est:1,n:["পল্লী বিদ্যুৎ AJE প্রিলি","Palli Bidyut AJE prelim"],re:/(পল্লী বিদ্যুৎ|পল্লী বিদ্যুত|পবিস|BREB).*(জুনিয়র ইঞ্জিনিয়ার|junior engineer)|(জুনিয়র ইঞ্জিনিয়ার|junior engineer).*(পল্লী বিদ্যুৎ|পবিস|BREB)/i,tm:60,sec:[sc("ic",38),sc("mt",25),sc("en",10),sc("bn",7)]}
 };
 let PNG=0.25;
+const prepNg=t=>t.ng!=null?t.ng:PNG;
 function prepRun(k){const t=PREP[k],chs=t.sec.map(s=>s[2].flatMap(g=>chIdx(g)));
  const P=[];chs.flat().forEach(c=>P_Q(c).forEach(x=>{if(!P.some(y=>y.e===x.e))P.push(x)}));
  if(need(P,()=>prepRun(k)))return;
  const q=[],sec=[],short=[];
- t.sec.forEach((s,i)=>{const got=shuf(Q.filter(x=>chs[i].includes(x[0]))).slice(0,s[3]);if(got.length<s[3])short.push(L(s[0],s[1]));got.forEach(x=>{q.push(x);sec.push(i)})});
+ t.sec.forEach((s,i)=>{const got=shuf(Q.filter(x=>chs[i].includes(x[0])&&!q.includes(x))).slice(0,s[3]);if(got.length<s[3])short.push(L(s[0],s[1]));got.forEach(x=>{q.push(x);sec.push(i)})});
  if(!q.length)return alert(L("প্রশ্ন পাওয়া যায়নি","No questions found"));
  if(short.length)alert(L("এই বিষয়ে যথেষ্ট প্রশ্ন নেই: ","Not enough questions in: ")+short.join(", "));
  clearInterval(S.t);
- S={q,vv:[],a:q.map(()=>-1),va:[],sh:[],i:0,mk:1,ng:PNG,left:t.tm*60,running:true,prep:k,sec};
+ S={q,vv:[],a:q.map(()=>-1),va:[],sh:[],i:0,mk:1,ng:prepNg(t),left:t.tm*60,running:true,prep:k,sec};
  S.t=setInterval(()=>{S.left--;tick();if(S.left<=0)finish()},1000);exam()}
 function prepAsk(k){const t=PREP[k];
- if(confirm(L(t.n[0],t.n[1])+"\n"+t.sec.map(s=>L(s[0],s[1])+": "+bn(s[3])).join(", ")+"\n"+L("নেগেটিভ মার্ক: "+bn(PNG)+"। ","Negative mark: "+PNG+". ")+L(bn(t.tm)+" মিনিট। আগের পরীক্ষা অনুযায়ী আনুমানিক। শুরু করবেন?",t.tm+" min. Estimated from past exams. Start?")))prepRun(k)}
-const prepBtn=k=>`<button type="button" class="btn" style="margin:6px 0" onclick="prepAsk('${k}')">🎯 ${L("প্রস্তুতি নিন","Prepare")}: ${L(...PREP[k].n)}</button>`;
+ if(confirm(L(...PG[t.g])+" · "+L(...t.n)+"\n"+t.sec.map(s=>L(s[0],s[1])+": "+bn(s[3])).join(", ")+"\n"+L("নেগেটিভ মার্ক: ","Negative mark: ")+bn(prepNg(t))+L("। সময় ","। Time ")+bn(t.tm)+L(" মিনিট।"," min.")+(t.est?L(" আনুমানিক ছাঁচ।"," Estimated pattern."):"")+"\n"+L("শুরু করবেন?","Start?")))prepRun(k)}
+const prepBtn=k=>`<button type="button" class="btn g" style="margin:6px 0 0;font-size:13px" onclick="prepAsk('${k}')">🎯 ${L("প্রস্তুতি","Prepare")}: ${L(...PG[PREP[k].g])} · ${L(...PREP[k].n)}</button>`;
+const prepCard=k=>{const t=PREP[k];
+ return `<div class="card" style="margin:6px 0;box-shadow:none;border:1px solid rgba(128,128,128,.3)"><b>${L(...t.n)}</b>${t.est?` <small class="viva-note">(${L("আনুমানিক","estimated")})</small>`:""}
+<div class="viva-note" style="margin:4px 0">${t.sec.map(s=>L(s[0],s[1])+" "+bn(s[3])).join(" · ")}</div>
+<div class="viva-note">⏱ ${bn(t.tm)} ${L("মিনিট","min")}${t.w?"":" · ❌ "+bn(prepNg(t)?"-"+prepNg(t):0)}${t.o?`<br>🏢 ${t.o}`:""}</div>
+${t.w?`<small class="viva-note">${L("লিখিত পরীক্ষা, এখানে MCQ নেই","Written exam, no MCQ here")}</small>`:`<button type="button" class="btn" style="margin-top:6px" onclick="prepAsk('${k}')">▶ ${L("শুরু করুন","Start")}</button>`}</div>`};
+const prepGroups=()=>Object.keys(PG).map(g=>{const ks=Object.keys(PREP).filter(k=>PREP[k].g===g);return ks.length?`<details class="card" ${g==="bu"?"open":""} style="margin:8px 0;padding:10px 12px"><summary><b>${L(...PG[g])}</b> <small class="viva-note">${bn(ks.length)}${L("টি","")}</small></summary>${ks.map(prepCard).join("")}</details>`:""}).join("");
 const _rj=renderJobs;renderJobs=function(){_rj();const box=$("jobBox");if(!box)return;
- box.querySelectorAll("article").forEach((a,i)=>{const j=(window._jl||[])[i];if(!j)return;const k=Object.keys(PREP).find(k=>PREP[k].re.test(j.t));if(k)a.insertAdjacentHTML("beforeend",prepBtn(k))})};
-const _pb=preBody;preBody=function(){return `<div class="card"><b>🎯 ${L("প্রতিষ্ঠানভিত্তিক মডেল টেস্ট","Model test by organisation")}</b><br><label class="f">❌ ${L("নেগেটিভ মার্কিং","Negative marking")}<select onchange="PNG=+this.value">${[0,0.25,0.5].map(v=>`<option value="${v}" ${v===PNG?"selected":""}>${bn(v?"-"+v:0)}</option>`).join("")}</select></label>${Object.keys(PREP).map(prepBtn).join("")}</div>`+_pb()};
+ box.querySelectorAll("article").forEach((a,i)=>{const j=(window._jl||[])[i];if(!j)return;const k=Object.keys(PREP).find(k=>!PREP[k].w&&PREP[k].re.test(j.t));if(k)a.insertAdjacentHTML("beforeend",prepBtn(k))})};
+const _pb=preBody;preBody=function(){return `<div class="card"><b>🎯 ${L("প্রতিষ্ঠানভিত্তিক মডেল টেস্ট","Model test by organisation")}</b><p class="viva-note" style="margin:4px 0 8px">${L("বইয়ের প্যাটার্ন বেছে নিন। প্রশ্ন শুধু MCQ থেকে আসে।","Pick a pattern from the book. Questions come from MCQs only.")}</p><label class="f">❌ ${L("নেগেটিভ মার্কিং (প্যাটার্নে নিজস্ব না থাকলে)","Negative marking (if the pattern has none)")}<select onchange="PNG=+this.value">${[0,0.25,0.5].map(v=>`<option value="${v}" ${v===PNG?"selected":""}>${bn(v?"-"+v:0)}</option>`).join("")}</select></label></div>${prepGroups()}<h3 style="margin:14px 2px 6px">🛠️ ${L("নিজের মতো পরীক্ষা","Custom exam")}</h3>`+_pb()};
 const _fin=finish;finish=function(){_fin();if(!S.prep)return;
  const r=PREP[S.prep].sec.map((s,i)=>{const id=S.q.map((_,n)=>n).filter(n=>S.sec[n]===i),c=id.filter(n=>S.a[n]===S.q[n][3]).length;return{n:L(s[0],s[1]),c,t:id.length}}).filter(x=>x.t);
  const w=r.reduce((a,b)=>b.c/b.t<a.c/a.t?b:a);
