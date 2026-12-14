@@ -170,7 +170,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button><button id="nbT" onclick="nbToggle()" aria-label="Hide/show buttons">⌄</button></div>
 <script data-ver>
-const BUILD="2026-12-14c"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
+const BUILD="2026-12-14d"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
 (function(){const ok=t=>t&&t.closest&&t.closest("input,textarea");
 ["copy","cut","contextmenu","dragstart","selectstart"].forEach(e=>document.addEventListener(e,ev=>{if(ok(ev.target))return;ev.preventDefault()},true));
 document.addEventListener("keydown",ev=>{const k=(ev.key||"").toLowerCase();if(ev.key==="F12"||((ev.ctrlKey||ev.metaKey)&&["c","x","a","s","u","p"].includes(k))||(ev.ctrlKey&&ev.shiftKey&&["i","j","c"].includes(k))){if(!ok(ev.target)||k!=="c"&&k!=="x"&&k!=="a")ev.preventDefault()}},true)})();
@@ -810,7 +810,7 @@ const prepCard=k=>{const t=PREP[k];
 <div class="viva-note" style="margin:4px 0">${t.sec.map(s=>L(s[0],s[1])+" "+bn(s[3])).join(" · ")}</div>
 <div class="viva-note">⏱ ${bn(t.tm)} ${L("মিনিট","min")}${t.w?"":" · ❌ "+bn(prepNg(t)?"-"+prepNg(t):0)}${t.o?`<br>🏢 ${t.o}`:""}</div>
 ${t.w?`<small class="viva-note">${L("লিখিত পরীক্ষা, এখানে MCQ নেই","Written exam, no MCQ here")}</small>`:`<button type="button" class="btn" style="margin-top:6px" onclick="prepAsk('${k}')">▶ ${L("শুরু করুন","Start")}</button>`}</div>`};
-const prepGroups=()=>Object.keys(PG).map(g=>{const ks=Object.keys(PREP).filter(k=>PREP[k].g===g);return ks.length?`<details class="card" ${g==="bu"?"open":""} style="margin:8px 0;padding:10px 12px"><summary><b>${L(...PG[g])}</b> <small class="viva-note">${bn(ks.length)}${L("টি","")}</small></summary>${ks.map(prepCard).join("")}</details>`:""}).join("");
+const prepGroups=()=>Object.keys(PG).map(g=>{const ks=Object.keys(PREP).filter(k=>PREP[k].g===g);return ks.length?`<details class="card" style="margin:8px 0;padding:10px 12px"><summary><b>${L(...PG[g])}</b> <small class="viva-note">${bn(ks.length)}${L("টি","")}</small></summary>${ks.map(prepCard).join("")}</details>`:""}).join("");
 const _rj=renderJobs;renderJobs=function(){_rj();const box=$("jobBox");if(!box)return;
  box.querySelectorAll("article").forEach((a,i)=>{const j=(window._jl||[])[i];if(!j)return;const k=Object.keys(PREP).find(k=>!PREP[k].w&&PREP[k].re.test(j.t));if(k)a.insertAdjacentHTML("beforeend",prepBtn(k))})};
 const _pb=preBody;preBody=function(){return `<div class="card"><b>🎯 ${L("প্রতিষ্ঠানভিত্তিক মডেল টেস্ট","Model test by organisation")}</b><p class="viva-note" style="margin:4px 0 8px">${L("বইয়ের প্যাটার্ন বেছে নিন। প্রশ্ন শুধু MCQ থেকে আসে।","Pick a pattern from the book. Questions come from MCQs only.")}</p><label class="f">❌ ${L("নেগেটিভ মার্কিং (প্যাটার্নে নিজস্ব না থাকলে)","Negative marking (if the pattern has none)")}<select onchange="PNG=+this.value">${[0,0.25,0.5].map(v=>`<option value="${v}" ${v===PNG?"selected":""}>${bn(v?"-"+v:0)}</option>`).join("")}</select></label></div>${prepGroups()}<h3 style="margin:14px 2px 6px">🛠️ ${L("নিজের মতো পরীক্ষা","Custom exam")}</h3>`+_pb()};
