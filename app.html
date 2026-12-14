@@ -773,30 +773,6 @@ window.addEventListener("focus",enforceExpiry);document.addEventListener("visibi
 function savePos(){try{if(POS&&!S.running)store.set("mv_pos",JSON.stringify({p:POS,y:window.scrollY,t:Date.now()}))}catch(e){}}
 function restorePos(){try{const o=JSON.parse(store.get("mv_pos")||"null");store.del("mv_pos");if(!o||!o.p||Date.now()-o.t>1800000)return false;const fn={menu,study,readCh,vivaHome,examSetup,units,readUnit,bcsHome}[o.p[0]];if(!fn)return false;fn(o.p[1]);setTimeout(()=>window.scrollTo(0,o.y||0),60);return true}catch(e){return false}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)savePos()});window.addEventListener("pagehide",savePos);
-(function(){
-const lb=document.createElement("div");lb.id="lb";lb.innerHTML='<button id="lbx" aria-label="close">✕</button><img id="lbi" alt="" draggable="false">';
-document.body.appendChild(lb);
-const im=lb.querySelector("#lbi"),xb=lb.querySelector("#lbx");
-let s=1,x=0,y=0,d0=0,s0=1,lt=0,mv=0;const P=new Map();
-const ap=()=>{im.style.transform="translate("+x+"px,"+y+"px) scale("+s+")"};
-const cl=()=>{if(s<=1){s=1;x=0;y=0;return}const mx=Math.max(0,(im.offsetWidth*s-innerWidth)/2),my=Math.max(0,(im.offsetHeight*s-innerHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
-const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
-function openLb(src){im.src=src;s=1;x=0;y=0;ap();lb.style.display="flex";document.documentElement.style.overflow="hidden"}
-function closeLb(){lb.style.display="none";im.removeAttribute("src");P.clear();document.documentElement.style.overflow=""}
-xb.addEventListener("click",ev=>{ev.stopPropagation();closeLb()});
-lb.addEventListener("pointerdown",ev=>{if(ev.target===xb)return;P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});try{lb.setPointerCapture(ev.pointerId)}catch(e){}if(P.size===1)mv=0;if(P.size===2){d0=dist();s0=s}});
-lb.addEventListener("pointermove",ev=>{const p=P.get(ev.pointerId);if(!p)return;const dx=ev.clientX-p.x,dy=ev.clientY-p.y;p.x=ev.clientX;p.y=ev.clientY;mv+=Math.abs(dx)+Math.abs(dy);
-if(P.size===2){s=Math.min(6,Math.max(1,s0*dist()/d0))}else if(s>1){x+=dx;y+=dy}cl();ap()});
-const up=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(P.size===1){const r=[...P.values()][0];s0=s}
-if(P.size===0&&ev.type==="pointerup"&&mv<10){const n=Date.now();if(n-lt<320){s=s>1?1:2.5;cl();ap();lt=0}else{lt=n;if(ev.target===lb&&s===1)setTimeout(()=>{if(lt===n)closeLb()},330)}}};
-lb.addEventListener("pointerup",up);lb.addEventListener("pointercancel",up);
-lb.addEventListener("wheel",ev=>{ev.preventDefault();s=Math.min(6,Math.max(1,s*(ev.deltaY<0?1.15:1/1.15)));cl();ap()},{passive:false});
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&lb.style.display==="flex")closeLb()});
-document.addEventListener("click",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".card.u")){ev.preventDefault();openLb(t.currentSrc||t.src)}},true);
-})();
-applyLang();(function boot(){const t=store.get("mv_tok");t?loadData(t):loginScreen()})();
-</script>
-<script data-ver>
 /* সার্কুলার থেকে প্রস্তুতি: আগের পরীক্ষা অনুযায়ী আনুমানিক ছাঁচ। নম্বর বদলাতে শুধু PREP বদলান। */
 const PREP={
  pb:{n:["পেট্রোবাংলা (কারিগরি)","Petrobangla (technical)"],re:/পেট্রোবাংলা|petrobangla|তিতাস|বাখরাবাদ|কর্ণফুলী গ্যাস|জালালাবাদ|পশ্চিমাঞ্চল গ্যাস|সুন্দরবন গ্যাস|বাপেক্স|bapex|titas/i,tm:90,
@@ -825,6 +801,28 @@ const _fin=finish;finish=function(){_fin();if(!S.prep)return;
  const r=PREP[S.prep].sec.map((s,i)=>{const id=S.q.map((_,n)=>n).filter(n=>S.sec[n]===i),c=id.filter(n=>S.a[n]===S.q[n][3]).length;return{n:L(s[0],s[1]),c,t:id.length}}).filter(x=>x.t);
  const w=r.reduce((a,b)=>b.c/b.t<a.c/a.t?b:a);
  $("app").insertAdjacentHTML("afterbegin",`<div class="card"><b>📊 ${L("বিষয়ভিত্তিক ফল","Result by subject")}</b>${r.map(x=>`<div>${x.n}: <b>${bn(x.c)}/${bn(x.t)}</b></div>`).join("")}<p>⚠️ ${L("আগে পড়ুন: ","Study first: ")}<b>${w.n}</b></p></div>`)};
+(function(){
+const lb=document.createElement("div");lb.id="lb";lb.innerHTML='<button id="lbx" aria-label="close">✕</button><img id="lbi" alt="" draggable="false">';
+document.body.appendChild(lb);
+const im=lb.querySelector("#lbi"),xb=lb.querySelector("#lbx");
+let s=1,x=0,y=0,d0=0,s0=1,lt=0,mv=0;const P=new Map();
+const ap=()=>{im.style.transform="translate("+x+"px,"+y+"px) scale("+s+")"};
+const cl=()=>{if(s<=1){s=1;x=0;y=0;return}const mx=Math.max(0,(im.offsetWidth*s-innerWidth)/2),my=Math.max(0,(im.offsetHeight*s-innerHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
+const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
+function openLb(src){im.src=src;s=1;x=0;y=0;ap();lb.style.display="flex";document.documentElement.style.overflow="hidden"}
+function closeLb(){lb.style.display="none";im.removeAttribute("src");P.clear();document.documentElement.style.overflow=""}
+xb.addEventListener("click",ev=>{ev.stopPropagation();closeLb()});
+lb.addEventListener("pointerdown",ev=>{if(ev.target===xb)return;P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});try{lb.setPointerCapture(ev.pointerId)}catch(e){}if(P.size===1)mv=0;if(P.size===2){d0=dist();s0=s}});
+lb.addEventListener("pointermove",ev=>{const p=P.get(ev.pointerId);if(!p)return;const dx=ev.clientX-p.x,dy=ev.clientY-p.y;p.x=ev.clientX;p.y=ev.clientY;mv+=Math.abs(dx)+Math.abs(dy);
+if(P.size===2){s=Math.min(6,Math.max(1,s0*dist()/d0))}else if(s>1){x+=dx;y+=dy}cl();ap()});
+const up=ev=>{if(!P.has(ev.pointerId))return;P.delete(ev.pointerId);if(P.size===1){const r=[...P.values()][0];s0=s}
+if(P.size===0&&ev.type==="pointerup"&&mv<10){const n=Date.now();if(n-lt<320){s=s>1?1:2.5;cl();ap();lt=0}else{lt=n;if(ev.target===lb&&s===1)setTimeout(()=>{if(lt===n)closeLb()},330)}}};
+lb.addEventListener("pointerup",up);lb.addEventListener("pointercancel",up);
+lb.addEventListener("wheel",ev=>{ev.preventDefault();s=Math.min(6,Math.max(1,s*(ev.deltaY<0?1.15:1/1.15)));cl();ap()},{passive:false});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&lb.style.display==="flex")closeLb()});
+document.addEventListener("click",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".card.u")){ev.preventDefault();openLb(t.currentSrc||t.src)}},true);
+})();
+applyLang();(function boot(){const t=store.get("mv_tok");t?loadData(t):loginScreen()})();
 </script>
 </body>
 </html>
