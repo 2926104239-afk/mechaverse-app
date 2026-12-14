@@ -447,7 +447,7 @@ const tab=(k,ic,t,s)=>`<button onclick="setTab('${k}')"><span class="ti">${ic}</
 const seg=[[mcqO,"#8f84ff",L("নন-ডিপার্টমেন্ট","Non-Dept")],[mcqD,"#32c1de",L("ডিপার্টমেন্ট","Dept")],[vv,"#ffb454",L("ভাইভা","Viva")]];
 const ex=(c,ic,t,d,js)=>`<button class="exr s${c}" onclick="${js}"><span class="si">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`;
 show(`<div id="home">${NH(N,tot,nts,vv,VIVA_CATS.length)}${CG()}
-${liveBar()}${updBanner()}${tgCard()}
+${liveBar()}${updBanner()}${tgCard()}${waCard()}
 <input class="viva-search hsr" type="search" placeholder="🔍 ${L("টপিক বা বিষয় খুঁজুন...","Search topics or subjects...")}" oninput="hsT(this.value)">
 <p id="hsE" class="viva-note">${L("কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।","Nothing found. Try other words.")}</p>
 ${sec(1,"📚",L("নন ডিপার্টমেন্ট","Non-Department"),N(mcqO)+" "+qU,'<div class="tg">'+nd.map(tile).join("")+'</div>')}
@@ -465,7 +465,7 @@ if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">
 const key=T==="jb"?"jb":defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
 const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,fm:()=>uIdx("dept_fm").length?unitsBody("dept_fm"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,jb:jobsBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<button class="hb" onclick="goHome()">🏠 ${L("হোম","Home")}</button>
-${liveBar()}${updBanner()}${tgCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}${tb("jb","💼",L("চাকরি","Jobs"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
+${liveBar()}${updBanner()}${tgCard()}${waCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}${tb("jb","💼",L("চাকরি","Jobs"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva();if(key==="jb")loadJobs()}}
 function openTab(t,s){HOME=false;TAB=t;try{if(t!=="jb")localStorage.setItem("mv_goal",new Date().toDateString())}catch(e){}if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
@@ -613,9 +613,13 @@ busy(L("আপডেট হচ্ছে...","Updating..."));
 try{const t=await selfFetch(Date.now());if(!t)throw 0;localStorage.setItem("mv_app_html",t)}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
 savePos();location.reload()}
 const updBanner=()=>UPD?`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div><button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="doUpdate()">${L("এখনই আপডেট করুন","Update now")}</button></div>`:"";
+const WAG="https://chat.whatsapp.com/Cd5WgHUWmUB88xEci8gSIW?s=cl&p=a&iam=2",WAGN=()=>L("হোয়াটসঅ্যাপ গ্রুপ","WhatsApp group");
+let WAX=false;try{WAX=localStorage.getItem("mv_wax")==="1"}catch(e){}
+function hideWa(){WAX=true;try{localStorage.setItem("mv_wax","1")}catch(e){}menu()}
+const waCard=()=>WAX?"":`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">💬</span><div style="flex:1"><b>${L("আড্ডা ও আপডেট পেতে","Updates and discussion")}</b><br><small class="viva-note">${L("আমাদের হোয়াটসঅ্যাপ গ্রুপে যোগ দিন","Join our WhatsApp group")}</small></div><a class="btn" style="margin:0;width:auto;display:inline-block;padding:8px 14px" href="${WAG}" target="_blank" rel="noopener">${L("যোগ দিন","Join")}</a><button aria-label="close" onclick="hideWa()" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
 const tgCard=()=>TGX?"":`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">📢</span><div style="flex:1"><b>${L("আপডেট ও নোটিশ পেতে","For updates and notices")}</b><br><small class="viva-note">${L("আমাদের টেলিগ্রাম চ্যানেলে যোগ দিন","Join our Telegram channel")}</small></div><a class="btn" style="margin:0;width:auto;display:inline-block;padding:8px 14px" href="${TG}" target="_blank" rel="noopener">${L("যোগ দিন","Join")}</a><button aria-label="close" onclick="hideTg()" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
 function hideTg(){TGX=true;try{localStorage.setItem("mv_tgx","1")}catch(e){}menu()}
-function tgPage(){CUR=tgPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">📢 ${L("আপডেট চ্যানেল","Update channel")}</h2><small>${L("নতুন সুবিধা, নতুন প্রশ্ন ও জরুরি নোটিশ এখানে জানানো হয়","New features, new questions and important notices are posted here")}</small></div><div class="card">${lk("✈️",L("টেলিগ্রাম চ্যানেল","Telegram channel"),TGS,TG)}</div>`,menu)}
+function tgPage(){CUR=tgPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">📢 ${L("আপডেট চ্যানেল","Update channel")}</h2><small>${L("নতুন সুবিধা, নতুন প্রশ্ন ও জরুরি নোটিশ এখানে জানানো হয়","New features, new questions and important notices are posted here")}</small></div><div class="card">${lk("✈️",L("টেলিগ্রাম চ্যানেল","Telegram channel"),TGS,TG)}${lk("👥",WAGN(),"",WAG)}</div>`,menu)}
 setTimeout(()=>chkUpdate(1),2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkUpdate()});
 let LIVE=null,OWN=false,PING_T=0;
 function liveBar(){if(!LIVE)return'<div id="live" class="live" style="display:none"></div>';
