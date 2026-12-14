@@ -160,6 +160,117 @@ html,body{overscroll-behavior-y:contain}
 .jdl{margin-top:8px;font-size:13px;font-weight:700;color:var(--mu)}.jc.red .jdl{color:var(--no)}
 .jact{display:flex;gap:6px;margin-top:12px}.jact>*{flex:1;text-align:center;padding:10px 4px;border:1px solid var(--bd);border-radius:10px;background:none;color:var(--tx);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}.jact .go{flex:1.6;background:var(--pr);border-color:var(--pr);color:#fff}
 .jnote{font-size:12px;color:var(--mu);text-align:center}
+
+/* === Mechaverse Premium Home UI refresh: visual-only overrides === */
+:root{
+  --bg:#f3f6fc;--card:#ffffff;--tx:#18233f;--mu:#68758e;
+  --pr:#326fe5;--ok:#159b83;--no:#d84b55;--bd:#e2e8f2;--hd:#101b33;
+}
+:root[data-theme=dark]{
+  --bg:#0b1223;--card:#131e34;--tx:#edf3ff;--mu:#a8b5cc;
+  --pr:#78a6ff;--ok:#42c7a8;--no:#ff7d86;--bd:#263650;--hd:#080f20;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0b1223;--card:#131e34;--tx:#edf3ff;--mu:#a8b5cc;
+    --pr:#78a6ff;--ok:#42c7a8;--no:#ff7d86;--bd:#263650;--hd:#080f20;
+  }
+}
+body{background:var(--bg);color:var(--tx)}
+header{
+  position:sticky;top:0;z-index:25;background:#101b33;
+  padding:13px 16px;min-height:66px;letter-spacing:.15px;
+  box-shadow:0 5px 18px rgba(8,18,42,.18);
+}
+header>div:first-child{min-width:0}
+header span{font-family:Georgia,"Times New Roman",serif;font-weight:800;letter-spacing:.35px}
+header button{border-radius:10px}
+main{max-width:760px;padding:16px 15px 108px}
+.card{border-radius:18px;box-shadow:0 5px 18px rgba(28,54,100,.045)}
+.btn{background:linear-gradient(110deg,#286be5,#19a8c6);box-shadow:0 5px 14px rgba(40,107,229,.18)}
+.btn.g{box-shadow:none}
+.opt.sel{background:rgba(50,111,229,.09)}
+.exp{border-left-color:var(--pr)}
+#nh{
+  --bg1:#f5f8ff;--bg2:#edf3fc;--card:#fff;--text:#172747;
+  --text2:#202d48;--muted:#71809a;--line:#e4eaf4;
+  --shadow:0 7px 22px rgba(32,61,112,.09);--brand:#326fe5;
+  --chip:#edf3ff;--nav:rgba(255,255,255,.97);
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+  border-radius:22px;padding:0 0 14px;overflow:hidden;
+}
+[data-theme=dark] #nh{
+  --bg1:#0b1428;--bg2:#0e1930;--card:#131f38;--text:#eef4ff;
+  --text2:#e8efff;--muted:#a5b4ce;--line:#263650;
+  --shadow:0 8px 22px rgba(0,0,0,.24);--brand:#82aaff;
+  --chip:#1b2b4b;--nav:rgba(13,24,45,.97);
+}
+#nh .gr{padding:13px 4px 9px;margin:0 2px 0;color:var(--text);font-size:15px}
+#nh .gr span{background:#fff2d8;color:#a86713;border:1px solid #f5e2bd}
+[data-theme=dark] #nh .gr span{background:#3b2c18;color:#ffd18a;border-color:#61451f}
+#nh .dt{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 13px;margin:0 0 12px;box-shadow:0 3px 12px rgba(32,61,112,.035)}
+#nh .dc span{background:#edf3ff;color:#385a91}
+[data-theme=dark] #nh .dc span{background:#1b2d4e;color:#d8e6ff}
+#nh .hero{border-radius:22px;border:1px solid rgba(40,120,210,.18);box-shadow:0 9px 24px rgba(17,95,160,.13);overflow:hidden}
+#nh .hero img{width:100%;display:block}
+#nh .stats{margin-top:13px;border:1px solid var(--line);border-radius:22px;padding:14px 2px;box-shadow:var(--shadow)}
+#nh .stat{border-color:var(--line)}
+#nh .stat b{font-size:19px}
+#nh .stat span{font-size:12.5px}
+#nh .stat .ic{box-shadow:0 4px 10px rgba(30,65,130,.14)}
+#nh .sh{margin:20px 3px 11px}
+#nh .sh h2{font-size:19px;color:var(--text)}
+#nh .qa{gap:8px}
+#nh .q{border-radius:17px;padding:11px 2px 10px;box-shadow:0 3px 9px rgba(28,54,100,.04)}
+#nh .q i{font-size:27px}
+#nh .q1{background:#e8f0ff;color:#244b92;border-color:#d5e2ff}
+#nh .q2{background:#e0f5ef;color:#176653;border-color:#c9eadf}
+#nh .q3{background:#fff2dc;color:#80500c;border-color:#f4e3bd}
+#nh .q4{background:#ececff;color:#3f438d;border-color:#dcdcff}
+#nh .q5{background:#ffebe8;color:#914338;border-color:#f6d6d1}
+[data-theme=dark] #nh .q{filter:saturate(.88)}
+#home .cg{gap:11px}
+#home .cc{border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 5px 16px rgba(28,54,100,.055);background:var(--card)}
+#home .cc b{color:var(--tx);font-size:15.5px}
+#home .cc p{color:var(--mu);line-height:1.55}
+#home .cb{border-radius:12px;box-shadow:0 4px 11px rgba(35,100,190,.13)}
+#home .hs{margin:22px 3px 10px;color:var(--tx)}
+#home .hs b{font-size:17px}
+#home .hs .tt{font-size:12px}
+#home .tl{
+  border:1px solid color-mix(in srgb,var(--a) 20%,#fff);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 13%,#fff),color-mix(in srgb,var(--b) 18%,#fff));
+  color:#243552;box-shadow:0 4px 12px rgba(30,55,100,.055);
+  border-radius:17px;padding:13px 12px;min-height:70px;
+}
+#home .tl .ti2{color:var(--a)}
+#home .tl small{color:#586984;opacity:1}
+#home .tl i{color:var(--a);opacity:.9}
+[data-theme=dark] #home .tl{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 24%,#111d34),color-mix(in srgb,var(--b) 22%,#111d34));
+  color:#eef4ff;border-color:color-mix(in srgb,var(--b) 35%,#263650);
+}
+[data-theme=dark] #home .tl small{color:#c0cce0}
+[data-theme=dark] #home .tl .ti2{color:color-mix(in srgb,var(--b) 75%,white)}
+#home .sj{border-radius:17px;box-shadow:0 4px 14px rgba(28,54,100,.045)}
+#home .sj .sb{border-top-color:var(--bd)}
+#home .exr{border-radius:17px;box-shadow:0 4px 14px rgba(28,54,100,.045)}
+#home .viva-search{border-radius:16px;min-height:52px;border-color:var(--bd);box-shadow:0 4px 14px rgba(28,54,100,.045)}
+#home .live{border-radius:14px;background:var(--card);border-color:var(--bd);color:var(--tx)}
+#home #hsE{color:var(--mu)}
+#nb{background:var(--card);border-color:var(--bd);backdrop-filter:blur(12px)}
+@media(min-width:620px){
+  main{padding-left:20px;padding-right:20px}
+  #nh .qa{gap:12px}
+  #home .tg{gap:12px}
+}
+@media(max-width:380px){
+  #nh .q{font-size:12px}
+  #nh .q i{font-size:24px}
+  #home .tl{gap:7px;padding:11px 9px}
+  #home .tl b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -170,7 +281,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button><button id="nbT" onclick="nbToggle()" aria-label="Hide/show buttons">⌄</button></div>
 <script data-ver>
-const BUILD="2026-12-14f"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
+const BUILD="2026-12-14g"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
 (function(){const ok=t=>t&&t.closest&&t.closest("input,textarea");
 ["copy","cut","contextmenu","dragstart","selectstart"].forEach(e=>document.addEventListener(e,ev=>{if(ok(ev.target))return;ev.preventDefault()},true));
 document.addEventListener("keydown",ev=>{const k=(ev.key||"").toLowerCase();if(ev.key==="F12"||((ev.ctrlKey||ev.metaKey)&&["c","x","a","s","u","p"].includes(k))||(ev.ctrlKey&&ev.shiftKey&&["i","j","c"].includes(k))){if(!ok(ev.target)||k!=="c"&&k!=="x"&&k!=="a")ev.preventDefault()}},true)})();
