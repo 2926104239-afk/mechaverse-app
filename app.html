@@ -170,7 +170,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button><button id="nbT" onclick="nbToggle()" aria-label="Hide/show buttons">⌄</button></div>
 <script data-ver>
-const BUILD="2026-12-14e"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
+const BUILD="2026-12-14f"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
 (function(){const ok=t=>t&&t.closest&&t.closest("input,textarea");
 ["copy","cut","contextmenu","dragstart","selectstart"].forEach(e=>document.addEventListener(e,ev=>{if(ok(ev.target))return;ev.preventDefault()},true));
 document.addEventListener("keydown",ev=>{const k=(ev.key||"").toLowerCase();if(ev.key==="F12"||((ev.ctrlKey||ev.metaKey)&&["c","x","a","s","u","p"].includes(k))||(ev.ctrlKey&&ev.shiftKey&&["i","j","c"].includes(k))){if(!ok(ev.target)||k!=="c"&&k!=="x"&&k!=="a")ev.preventDefault()}},true)})();
@@ -486,14 +486,14 @@ const hashStr=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){cons
 const verOf=root=>hashStr([...root.querySelectorAll("script[data-ver],style[data-ver]")].map(e=>e.textContent).join("\u0000"));
 const APP_V=verOf(document);
 let UPD="",LASTCHK=0,TGX=false;try{TGX=localStorage.getItem("mv_tgx")==="1"}catch(e){}
-const selfFetch=async(n,mode)=>{const p=location.origin+location.pathname;for(const u of[p,"app.html","index.html"]){try{const r=await fetch(mode?u:u+(u.indexOf("?")<0?"?":"&")+"_="+n,{cache:mode||"no-store"});if(r.ok){const x=await r.text();if(x.indexOf("data-ver")>=0)return x}}catch(e){}}return""};
+const selfFetch=async n=>{try{const r=await fetch("app.html?_="+n,{cache:"no-store"});if(r.ok){const x=await r.text();if(x.indexOf("data-ver")>=0)return x}}catch(e){}return""};
 async function chkNow(){drawer(0);busy(L("দেখা হচ্ছে...","Checking..."));const t=await selfFetch(Date.now()),v=t?verOf(new DOMParser().parseFromString(t,"text/html")):"";if(v&&v!==APP_V)UPD=v;
 alert(!v?L("সার্ভার থেকে ফাইল আনা যায়নি। ইন্টারনেট দেখুন।","Could not reach the server."):L("আপনার সংস্করণ: ","Your version: ")+APP_V.slice(0,6)+"\n"+L("সার্ভারে: ","Server: ")+v.slice(0,6)+"\n"+(v!==APP_V?L("নতুন আপডেট আছে।","An update is available."):L("আপনি সর্বশেষ সংস্করণে আছেন।","You are up to date.")));menu()}
 function chkUpdate(force){if(!APP_V||!navigator.onLine)return;const now=Date.now();if(!force&&now-LASTCHK<1800000)return;LASTCHK=now;
 selfFetch(now).then(t=>{if(!t)return;const d=new DOMParser().parseFromString(t,"text/html");if(!d.querySelector("script[data-ver]"))return;const v=verOf(d);if(v!==APP_V){UPD=v;if(CUR===menu)menu()}}).catch(()=>{})}
 async function doUpdate(){if(S.running&&!confirm(L("পরীক্ষা চলছে। আপডেট করলে উত্তর হারিয়ে যাবে। চালিয়ে যাবেন?","An exam is running. Updating will lose your answers. Continue?")))return;
 busy(L("আপডেট হচ্ছে...","Updating..."));
-try{const t=await selfFetch(Date.now(),"reload");if(!t)throw 0}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
+try{const t=await selfFetch(Date.now());if(!t)throw 0;localStorage.setItem("mv_app_html",t)}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
 savePos();location.reload()}
 const updBanner=()=>UPD?`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div><button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="doUpdate()">${L("এখনই আপডেট করুন","Update now")}</button></div>`:"";
 const tgCard=()=>TGX?"":`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">📢</span><div style="flex:1"><b>${L("আপডেট ও নোটিশ পেতে","For updates and notices")}</b><br><small class="viva-note">${L("আমাদের টেলিগ্রাম চ্যানেলে যোগ দিন","Join our Telegram channel")}</small></div><a class="btn" style="margin:0;width:auto;display:inline-block;padding:8px 14px" href="${TG}" target="_blank" rel="noopener">${L("যোগ দিন","Join")}</a><button aria-label="close" onclick="hideTg()" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
