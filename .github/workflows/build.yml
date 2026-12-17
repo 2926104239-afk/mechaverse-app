@@ -1,0 +1,195 @@
+name: Build APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PKG: com.mycompany.bakirsmechaverse
+      SITE: https://2926104239-afk.github.io/mechaverse-app/
+      OLD_CERT: 598c17243d2f2afb0d5a0c76136eb0c558b0c4a5151e890bd086b27d0d02062b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Create Android project
+        run: |
+          J=a/app/src/main/java/com/mycompany/bakirsmechaverse
+          mkdir -p $J a/app/src/main/assets a/app/src/main/res/drawable-xxxhdpi a/app/src/main/res/values
+          cp app.html a/app/src/main/assets/app.html
+          cp icon.png a/app/src/main/res/drawable-xxxhdpi/ic_launcher.png
+
+          cat > a/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+          cat > a/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+          cat > a/app/build.gradle <<EOF
+          plugins { id 'com.android.application' }
+          android {
+            namespace '$PKG'
+            compileSdk 34
+            defaultConfig {
+              applicationId '$PKG'
+              minSdk 23
+              targetSdk 34
+              versionCode $((100 + GITHUB_RUN_NUMBER))
+              versionName '1.$GITHUB_RUN_NUMBER'
+            }
+          }
+          EOF
+          cat > a/app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+            <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+              <item name="android:statusBarColor">#0a5f80</item>
+              <item name="android:colorAccent">#5b4bd5</item>
+            </style>
+          </resources>
+          EOF
+          cat > a/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <application android:label="BAKIRs Mechaverse" android:icon="@drawable/ic_launcher" android:theme="@style/App">
+              <activity android:name=".MainActivity" android:exported="true"
+                  android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > $J/MainActivity.java <<'EOF'
+          package com.mycompany.bakirsmechaverse;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import android.widget.Toast;
+          import java.io.InputStream;
+          import java.util.Scanner;
+
+          public class MainActivity extends Activity {
+            static final String SITE = "https://2926104239-afk.github.io/mechaverse-app/";
+            private WebView web;
+            private ValueCallback<Uri[]> picker;
+            private long lastBack;
+
+            @Override
+            protected void onCreate(Bundle state) {
+              super.onCreate(state);
+              web = new WebView(this);
+              setContentView(web);
+              WebSettings s = web.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setDatabaseEnabled(true);
+
+              web.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                  String u = r.getUrl().toString();
+                  if (u.startsWith(SITE) && !u.endsWith(".apk")) return false;
+                  try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); }
+                  catch (Exception e) { Toast.makeText(MainActivity.this, "খোলা যায়নি", Toast.LENGTH_SHORT).show(); }
+                  return true;
+                }
+                /* সাইট না খুললে APK-র ভেতরের পাতা, একই ঠিকানায় (লগইন থাকে) */
+                @Override
+                public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                  if (r.isForMainFrame()) offline();
+                }
+                @Override
+                public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
+                  if (r.isForMainFrame()) offline();
+                }
+              });
+
+              web.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                  if (picker != null) picker.onReceiveValue(null);
+                  picker = cb;
+                  try { startActivityForResult(p.createIntent(), 1); }
+                  catch (Exception e) { picker = null; return false; }
+                  return true;
+                }
+              });
+
+              web.loadUrl(SITE);
+            }
+
+            private void offline() {
+              try (InputStream in = getAssets().open("app.html")) {
+                String html = new Scanner(in, "UTF-8").useDelimiter("\\A").next();
+                web.loadDataWithBaseURL(SITE, html, "text/html", "utf-8", SITE);
+              } catch (Exception e) {
+                Toast.makeText(this, "ইন্টারনেট চালু করুন", Toast.LENGTH_LONG).show();
+              }
+            }
+
+            @Override
+            protected void onActivityResult(int req, int res, Intent data) {
+              if (req == 1 && picker != null) {
+                picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+                picker = null;
+              }
+            }
+
+            @Override
+            public void onBackPressed() {
+              web.evaluateJavascript("(function(){var n=document.getElementById('nb');"
+                  + "if(typeof goBack==='function'&&n&&n.style.display!=='none'){goBack();return true}return false})()",
+                done -> {
+                  if ("true".equals(done)) return;
+                  if (System.currentTimeMillis() - lastBack < 2000) finish();
+                  else {
+                    lastBack = System.currentTimeMillis();
+                    Toast.makeText(this, "বের হতে আবার চাপুন", Toast.LENGTH_SHORT).show();
+                  }
+                });
+            }
+          }
+          EOF
+
+      - name: Build
+        run: cd a && gradle --no-daemon assembleRelease
+
+      - name: Sign and check key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KSPASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "::error::KEYSTORE_BASE64 secret নেই"; exit 1; }
+          test -n "$KSPASS" || { echo "::error::KEYSTORE_PASSWORD secret নেই"; exit 1; }
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d -i > "$RUNNER_TEMP/key.jks"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 a/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks "$RUNNER_TEMP/key.jks" --ks-key-alias bakirsmechaverse \
+            --ks-pass env:KSPASS --key-pass env:KSPASS --out app-release.apk aligned.apk
+          rm "$RUNNER_TEMP/key.jks"
+          $BT/apksigner verify --print-certs app-release.apk | grep -i "SHA-256" | grep -qi "$OLD_CERT" \
+            || { echo "::error::এই key দিয়ে পুরনো অ্যাপ আপডেট হবে না"; exit 1; }
+
+      - name: Publish test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER" app-release.apk --prerelease \
+            --title "Test build $GITHUB_RUN_NUMBER" --notes "পরীক্ষার জন্য"
+            
