@@ -44,7 +44,7 @@ jobs:
               applicationId '$PKG'
               minSdk 23
               targetSdk 34
-              versionCode $((100 + GITHUB_RUN_NUMBER))
+              versionCode $((10000 + GITHUB_RUN_NUMBER))
               versionName '1.$GITHUB_RUN_NUMBER'
             }
           }
@@ -192,4 +192,5 @@ jobs:
         run: |
           gh release create "build-$GITHUB_RUN_NUMBER" app-release.apk --prerelease \
             --title "Test build $GITHUB_RUN_NUMBER" --notes "পরীক্ষার জন্য"
+
             
