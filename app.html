@@ -301,7 +301,7 @@ html[data-read=on] body{-webkit-font-smoothing:antialiased;text-rendering:optimi
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button><button id="nbT" onclick="nbToggle()" aria-label="Hide/show buttons">⌄</button></div>
 <script data-ver>
-const BUILD="2026-12-14f"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
+const BUILD="2026-12-17a"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
 (function(){const ok=t=>t&&t.closest&&t.closest("input,textarea");
 ["copy","cut","contextmenu","dragstart","selectstart"].forEach(e=>document.addEventListener(e,ev=>{if(ok(ev.target))return;ev.preventDefault()},true));
 document.addEventListener("keydown",ev=>{const k=(ev.key||"").toLowerCase();if(ev.key==="F12"||((ev.ctrlKey||ev.metaKey)&&["c","x","a","s","u","p"].includes(k))||(ev.ctrlKey&&ev.shiftKey&&["i","j","c"].includes(k))){if(!ok(ev.target)||k!=="c"&&k!=="x"&&k!=="a")ev.preventDefault()}},true)})();
@@ -638,7 +638,7 @@ savePos();location.reload()}
 /* নতুন APK ছাড়লে এই সংখ্যাটি নতুন versionCode দিন */
 const APK_CODE=10003;
 const needApk=()=>{const u=navigator.userAgent,m=u.match(/MVApp\/(\d+)/);if(m)return +m[1]<APK_CODE;if(!/Android.*; wv\)/.test(u))return false;try{return localStorage.getItem("mv_apk_ok")!==String(APK_CODE)}catch(e){return true}};
-function getApk(){location.href=APK_URL}
+function getApk(){if(/MVApp\//.test(navigator.userAgent))location.href=APK_URL;else window.open(APK_URL,"_blank")}
 function copyApk(){const e=document.createElement("textarea");e.value=APK_URL;document.body.appendChild(e);e.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}e.remove();if(ok)alert(L("লিংক কপি হয়েছে। Chrome খুলে ঠিকানার ঘরে পেস্ট করুন।","Link copied. Open Chrome and paste it in the address bar."));else prompt(L("এই লিংকটি Chrome-এ খুলুন","Open this link in Chrome"),APK_URL)}
 function apkDone(){try{localStorage.setItem("mv_apk_ok",APK_CODE)}catch(e){}menu()}
 const updBtn=(t,f)=>`<button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="${f}">${t}</button>`;
