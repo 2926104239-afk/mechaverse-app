@@ -99,6 +99,7 @@ jobs:
               s.setJavaScriptEnabled(true);
               s.setDomStorageEnabled(true);
               s.setDatabaseEnabled(true);
+              s.setUserAgentString(s.getUserAgentString() + " MVApp/" + (10000 + ${{ github.run_number }}));
 
               web.setWebViewClient(new WebViewClient() {
                 @Override
@@ -192,5 +193,6 @@ jobs:
         run: |
           gh release create "build-$GITHUB_RUN_NUMBER" app-release.apk --prerelease \
             --title "Test build $GITHUB_RUN_NUMBER" --notes "পরীক্ষার জন্য"
+
 
             
