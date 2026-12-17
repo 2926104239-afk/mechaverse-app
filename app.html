@@ -635,7 +635,13 @@ async function doUpdate(){if(S.running&&!confirm(L("পরীক্ষা চল
 busy(L("আপডেট হচ্ছে...","Updating..."));
 try{const t=await selfFetch(Date.now());if(!t)throw 0;localStorage.setItem("mv_app_html",t)}catch(e){alert(L("ইন্টারনেট সংযোগ দেখুন, তারপর আবার চেষ্টা করুন","Check your internet connection and try again"));menu();return}
 savePos();location.reload()}
-const updBanner=()=>UPD?`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:170px"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div><button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="doUpdate()">${L("এখনই আপডেট করুন","Update now")}</button></div>`:"";
+/* নতুন APK ছাড়লে এই সংখ্যাটি নতুন versionCode দিন */
+const APK_CODE=10003;
+const needApk=()=>{const u=navigator.userAgent,m=u.match(/MVApp\/(\d+)/);if(m)return +m[1]<APK_CODE;if(!/Android.*; wv\)/.test(u))return false;try{return localStorage.getItem("mv_apk_ok")!==String(APK_CODE)}catch(e){return true}};
+function getApk(){location.href=APK_URL}
+function apkDone(){try{localStorage.setItem("mv_apk_ok",APK_CODE)}catch(e){}menu()}
+const updBtn=(t,f)=>`<button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="${f}">${t}</button>`;
+const updBanner=()=>{const k=needApk();if(!UPD&&!k)return"";return`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 100%"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div>${k?updBtn(L("📲 নতুন ভার্সন ডাউনলোড","📲 Download new version"),"getApk()"):""}${UPD?updBtn(L("এখনই আপডেট করুন","Update now"),"doUpdate()"):""}${k?`<a href="#" style="font-size:13px" onclick="apkDone();return false">${L("নতুন ভার্সন আমার আছে","I already have it")}</a>`:""}</div>`};
 const WAG="https://chat.whatsapp.com/LPTZ5WYIJ0cCA5pRPWPkfu",WAGN=()=>L("হোয়াটসঅ্যাপ কমিউনিটি","WhatsApp community");
 let WAX=false;try{WAX=localStorage.getItem("mv_wax")==="1"}catch(e){}
 function hideWa(){WAX=true;try{localStorage.setItem("mv_wax","1")}catch(e){}menu()}
