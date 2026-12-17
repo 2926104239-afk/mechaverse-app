@@ -301,7 +301,7 @@ html[data-read=on] body{-webkit-font-smoothing:antialiased;text-rendering:optimi
 <div id="dr" onclick="if(event.target===this)drawer(0)"><div class="p" id="drP"></div></div>
 <div id="nb"><button id="nbB" onclick="goBack()">← পিছনে</button><button id="nbH" onclick="goHome()">🏠 হোম</button><button id="nbT" onclick="nbToggle()" aria-label="Hide/show buttons">⌄</button></div>
 <script data-ver>
-const BUILD="2026-12-17a"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
+const BUILD="2026-12-17b"; /* হেডার/HTML (script ও style-এর বাইরে) বদলালে এই সংখ্যা বদলান, নইলে আপডেট ধরা পড়বে না */
 (function(){const ok=t=>t&&t.closest&&t.closest("input,textarea");
 ["copy","cut","contextmenu","dragstart","selectstart"].forEach(e=>document.addEventListener(e,ev=>{if(ok(ev.target))return;ev.preventDefault()},true));
 document.addEventListener("keydown",ev=>{const k=(ev.key||"").toLowerCase();if(ev.key==="F12"||((ev.ctrlKey||ev.metaKey)&&["c","x","a","s","u","p"].includes(k))||(ev.ctrlKey&&ev.shiftKey&&["i","j","c"].includes(k))){if(!ok(ev.target)||k!=="c"&&k!=="x"&&k!=="a")ev.preventDefault()}},true)})();
@@ -408,7 +408,8 @@ function nbSet(m){const n=$("nb");n.classList.toggle("min",m);document.body.clas
 function nbToggle(){nbSet(!$("nb").classList.contains("min"))}
 try{if(localStorage.getItem("mv_nbmin")==="1")nbSet(true)}catch(e){}
 function show(html,back,keep){A.innerHTML=html;BK=back||null;$("nb").style.display=back?"flex":"none";if(!keep)window.scrollTo(0,0)}
-function goBack(){if(S.running&&!confirm(L("পরীক্ষা ছেড়ে বের হবেন? উত্তর হারিয়ে যাবে।","Leave the exam? Your answers will be lost.")))return;if(S.running){clearInterval(S.t);S.running=false;S.i=0}if(BK)BK();else menu()}
+const SCR={},pkey=()=>JSON.stringify([String(CUR),POS,HOME,TAB,SUBS]);addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#nb")))SCR[pkey()]=window.scrollY},true);
+function goBack(){if(S.running&&!confirm(L("পরীক্ষা ছেড়ে বের হবেন? উত্তর হারিয়ে যাবে।","Leave the exam? Your answers will be lost.")))return;if(S.running){clearInterval(S.t);S.running=false;S.i=0}if(BK)BK();else menu();const y=SCR[pkey()];if(y){window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),60)}}
 function goHome(){if(S.running&&!confirm(L("পরীক্ষা ছেড়ে বের হবেন? উত্তর হারিয়ে যাবে।","Leave the exam? Your answers will be lost.")))return;clearInterval(S.t);S.running=false;HOME=true;menu()}
 function splash(){CUR=splash;clearInterval(S.t);show(`<div class="splash"><div class="sp1">Welcome to</div><div class="sp2">BAKIR's Mechaverse</div><small>Mechanical Engineering | Power Engineering</small></div>`,null);setTimeout(()=>{if(document.querySelector(".splash"))menu()},1800)}
 let HOME=true;
