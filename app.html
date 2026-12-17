@@ -317,7 +317,7 @@ const cget=k=>IDBP.then(db=>db?new Promise(res=>{try{const q=db.transaction("p")
 const cset=(k,v)=>IDBP.then(db=>{if(db)try{db.transaction("p","readwrite").objectStore("p").put(v,k)}catch(e){}});
 const cclear=()=>IDBP.then(db=>{if(db)try{db.transaction("p","readwrite").objectStore("p").clear()}catch(e){}});
 const cprune=valid=>IDBP.then(db=>{if(!db)return;try{const st=db.transaction("p","readwrite").objectStore("p"),rq=st.openKeyCursor();rq.onsuccess=()=>{const c=rq.result;if(c){if(!valid.has(c.key))st.delete(c.key);c.continue()}}}catch(e){}});
-function dropData(){CH=[];CHG=[];Q=[];VIVA=[];VIVA_CATS=[];UNITS=[];BCS=[];BCS_SECS=[];MF=null;CHN=[];BCSN=[];BCSTOT=0;VCN={};LOADED={};PEND={};LEGACY=false;cclear()}
+function dropData(){CH=[];CHG=[];Q=[];VIVA=[];VIVA_CATS=[];UNITS=[];BCS=[];BCS_SECS=[];MF=null;CHN=[];BCSN=[];BCSTOT=0;VCN={};LOADED={};PEND={};LEGACY=false;try{localStorage.removeItem("mv_meta")}catch(e){}cclear()}
 const pKey=(e,k)=>[e.f,k,e.v,e.ch0,e.bs0].join("|");
 function setMeta(m){dropDataKeep();MF=m;CH=m.CH;CHG=m.CHG;CHN=m.CHN;VIVA_CATS=m.VIVA_CATS;VCN=m.VCN||{};BCS_SECS=m.BCS_SECS;BCSN=m.BCSN;BCSTOT=BCSN.reduce((a,b)=>a+b,0);UNITS=m.UNITS.map(u=>Object.assign({},u));
 const ok=new Set();m.files.forEach(e=>["Q","VIVA","UNITS","BCS"].forEach(k=>ok.add(pKey(e,k))));cprune(ok)}
@@ -836,8 +836,8 @@ return true
 }
 const en=s=>String(s).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function call(o){const b=JSON.stringify(o);let j;for(let k=0;k<4;k++){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:b});j=await r.json()}catch(e){j=null;if(k===3)throw e}if(j&&!(j.ok===false&&/ব্যস্ত/.test(j.err||"")))return j;if(k<3)await new Promise(r=>setTimeout(r,1500*(k+1)))}return j}
-const NET=()=>L("ইন্টারনেট সংযোগ নেই বা সার্ভারে পৌঁছানো যায়নি","No internet connection or the server could not be reached");
+async function call(o){if(!navigator.onLine)throw new Error("network");const b=JSON.stringify(o);let j;for(let k=0;k<4;k++){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:b});j=await r.json()}catch(e){j=null;if(k===3)throw e}if(j&&!(j.ok===false&&/ব্যস্ত/.test(j.err||"")))return j;if(k<3)await new Promise(r=>setTimeout(r,1500*(k+1)))}return j}
+const NET=()=>L("এটি ব্যবহার করতে ইন্টারনেট চালু করুন","Turn on the internet to use this");
 function busy(t){$("nb").style.display="none";A.innerHTML=`<div class="card" style="text-align:center;padding:30px 14px">${esc(t)}</div>`}
 function otpContact(){return`<div class="card" style="border-color:var(--pr)"><b>📩 ${L("ওটিপির জন্য যোগাযোগ করুন","Contact for OTP")}</b><small style="display:block;color:var(--mu);margin-top:4px">${L("অনুরোধ পাঠানোর পর ওটিপি আপনার ফোনে যায় না। মালিকের সাথে যোগাযোগ করলে তবেই ওটিপি পাবেন।","The OTP is not sent to your phone. You will get it only after contacting the owner.")}</small>${lk("💬","WhatsApp","01868219227","https://wa.me/"+CT.wa)}${lk("✈️","Telegram","01868219227","https://t.me/+"+CT.wa)}${lk("📢",L("আপডেট চ্যানেল (টেলিগ্রাম)","Update channel (Telegram)"),TGS,TG)}</div>`}
 function loginScreen(msg){CUR=()=>loginScreen(msg);
@@ -874,13 +874,23 @@ try{const r=await call({action:"verify",id,otp:o});
 if(r.ok){store.set("mv_tok",r.token);if(r.expiresAt)store.set("mv_exp",String(r.expiresAt));store.del("mv_req");loadData(r.token)}
 else{otpScreen(id,r.err||L("ওটিপি ভুল","Wrong OTP"))}}
 catch(e){otpScreen(id,NET())}}
+/* অনলাইনে থাকলে সব প্রশ্ন আস্তে আস্তে ফোনে জমা হয়, যাতে পরে অফলাইনে পড়া যায় */
+let SAVING=false;
+async function saveAll(){
+if(SAVING||!MF||!navigator.onLine)return;SAVING=true;const m=MF;
+try{for(const k of Object.keys(KEYF))for(const p of P_ALL(k)){
+if(MF!==m||!store.get("mv_tok"))return;
+const key=pKey(p.e,p.k);if(await cget(key)!==null)continue;
+const r=await call({action:"part",token:store.get("mv_tok"),f:p.e.f,k:p.k});if(!r.ok)return;cset(key,r.d)}}
+catch(e){}finally{SAVING=false}}
+window.addEventListener("online",saveAll);
 async function loadData(tok){
 busy(L("লোড হচ্ছে...","Loading..."));
 const retry=`<button class="btn" onclick="loadData('${tok}')">${L("আবার চেষ্টা করুন","Try again")}</button>`;
 const done=r=>{startPing();if(r.expiresAt)store.set("mv_exp",String(r.expiresAt));$("lo").style.display="";$("mb").style.display="";if(enforceExpiry()&&!restorePos())splash()};
 const expired=()=>{store.del("mv_tok");store.del("mv_exp");dropData();loginScreen(L("অ্যাক্সেসের মেয়াদ শেষ। আবার প্রবেশ করতে নতুন OTP নিন।","Access expired. Request a new OTP to sign in again."))};
 try{let r=await call({action:"meta",token:tok});
-if(r.ok&&r.m){setMeta(r.m);done(r)}
+if(r.ok&&r.m){store.set("mv_meta",JSON.stringify(r.m));setMeta(r.m);done(r);setTimeout(saveAll,3000)}
 else if(r.err==="session")expired();
 else if(r.ok===false&&!r.m&&/অজানা|unknown/i.test(String(r.err||""))){
 /* সার্ভার পুরনো (meta নেই): আগের মতো সব একবারে */
@@ -888,7 +898,8 @@ r=await call({action:"data",token:tok});
 if(r.ok){setLegacy(r.d);done(r)}else if(r.err==="session")expired();
 else A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p>${retry}</div>`}
 else A.innerHTML=`<div class="card"><p>${esc(r.err||L("ডেটা আনা যায়নি","Could not load data"))}</p>${retry}</div>`}
-catch(e){A.innerHTML=`<div class="card"><p>${NET()}.</p>${retry}</div>`}}
+catch(e){let m=null;try{m=JSON.parse(store.get("mv_meta")||"null")}catch(x){}
+if(m){setMeta(m);done({})}else A.innerHTML=`<div class="card"><p>${NET()}.</p>${retry}</div>`}}
 function logout(){clearInterval(PING_T);LIVE=null;OWN=false;if(!confirm(L("বের হতে চান?","Log out?")))return;store.del("mv_pos");clearExpiryTimer();store.del("mv_tok");store.del("mv_exp");dropData();loginScreen()}
 
 let SQ={t:"",tk:null,a:0,b:0,node:null};
@@ -990,6 +1001,10 @@ lb.addEventListener("wheel",ev=>{ev.preventDefault();s=Math.min(6,Math.max(1,s*(
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&lb.style.display==="flex")closeLb()});
 document.addEventListener("click",ev=>{const t=ev.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".card.u")){ev.preventDefault();openLb(t.currentSrc||t.src)}},true);
 })();
+const needNet=()=>{if(navigator.onLine)return false;alert(NET());return true};
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(a&&/^https?:/i.test(a.href)&&needNet()){e.preventDefault();e.stopPropagation()}},true);
+const openWin=window.open.bind(window);window.open=(...a)=>needNet()?null:openWin(...a);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 applyLang();(function boot(){const t=store.get("mv_tok");t?loadData(t):loginScreen()})();
 </script>
 </body>
