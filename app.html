@@ -471,7 +471,7 @@ const tab=(k,ic,t,s)=>`<button onclick="setTab('${k}')"><span class="ti">${ic}</
 const seg=[[mcqO,"#8f84ff",L("নন-ডিপার্টমেন্ট","Non-Dept")],[mcqD,"#32c1de",L("ডিপার্টমেন্ট","Dept")],[vv,"#ffb454",L("ভাইভা","Viva")]];
 const ex=(c,ic,t,d,js)=>`<button class="exr s${c}" onclick="${js}"><span class="si">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`;
 show(`<div id="home">${NH(N,tot,nts,vv,VIVA_CATS.length)}${CG()}
-${liveBar()}${updBanner()}${tgCard()}${waCard()}
+${liveBar()}${updBanner()}${tgCard()}${waCard()}${supCard()}
 <input class="viva-search hsr" type="search" placeholder="🔍 ${L("টপিক বা বিষয় খুঁজুন...","Search topics or subjects...")}" oninput="hsT(this.value)">
 <p id="hsE" class="viva-note">${L("কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।","Nothing found. Try other words.")}</p>
 ${sec(1,"📚",L("নন ডিপার্টমেন্ট","Non-Department"),N(mcqO)+" "+qU,'<div class="tg">'+nd.map(tile).join("")+'</div>')}
@@ -489,7 +489,7 @@ if(defs[T]){if(!defs[T].some(x=>x[0]===s))s=defs[T][0][0];sub=`<div class="sub">
 const key=T==="jb"?"jb":defs[T]?s:"vv";const miss=missing(key==="bcs"?P_ALL("BCS"):key==="vv"?P_ALL("VIVA"):[]);
 const B={bcs:()=>miss.length?loadCard():BCSTOT?bcsBody():`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,unit:()=>uIdx("dept").length?unitsBody("dept"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,fm:()=>uIdx("dept_fm").length?unitsBody("dept_fm"):`<div class="card"><p class="viva-note">${L("শীঘ্রই আসছে","Coming soon")}</p></div>`,pre:preBody,vexam:vexamBody,jb:jobsBody,vv:()=>miss.length?loadCard():vivaBody()}[key]||(()=>studyBody(key));
 show(`<button class="hb" onclick="goHome()">🏠 ${L("হোম","Home")}</button>
-${liveBar()}${updBanner()}${tgCard()}${waCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}${tb("jb","💼",L("চাকরি","Jobs"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
+${liveBar()}${updBanner()}${tgCard()}${waCard()}${supCard()}<div class="tabs" role="tablist">${tb("nd","📚",L("নন ডিপার্টমেন্ট","Non-Dept"))}${tb("dp","⚙️",L("ডিপার্টমেন্ট","Dept"))}${tb("vv","💬",L("ভাইভা প্রশ্ন","Viva Q&A"))}${tb("ex","📝",L("এক্সাম","Exam"))}${tb("jb","💼",L("চাকরি","Jobs"))}</div>${sub}<div id="tabBody">${B()}</div>`,null);
 if(miss.length){ensure(miss).then(()=>{if(CUR===menu)menu()},e=>{if(e&&e.session)return loadFail(e);const b=$("tabBody");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="menu()">${L("আবার চেষ্টা করুন","Try again")}</button></div>`})}
 else{if(key==="bcs"&&BCSTOT)bcsRender(1);if(key==="vv")renderViva();if(key==="jb")loadJobs()}}
 function openTab(t,s){HOME=false;TAB=t;try{if(t!=="jb")localStorage.setItem("mv_goal",new Date().toDateString())}catch(e){}if(s)SUBS[t]=s;try{localStorage.setItem("mv_tab",t);localStorage.setItem("mv_subs",JSON.stringify(SUBS))}catch(e){}menu()}
@@ -645,6 +645,11 @@ function apkDone(){try{localStorage.setItem("mv_apk_ok",APK_CODE)}catch(e){}menu
 const updBtn=(t,f)=>`<button class="btn" style="margin:0;width:auto;display:inline-block;padding:10px 16px" onclick="${f}">${t}</button>`;
 const updBanner=()=>{const k=needApk();if(!UPD&&!k)return"";return`<div class="card" style="border-color:var(--pr);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 100%"><b>🔔 ${L("নতুন আপডেট এসেছে","A new update is available")}</b><br><small class="viva-note">${L("আপডেট করলেও আপনার লগইন ও জমানো তথ্য থাকবে।","Your login and saved data will stay after updating.")}</small></div>${k?updBtn(L("📲 নতুন ভার্সন ডাউনলোড","📲 Download new version"),"getApk()")+updBtn(L("🔗 লিংক কপি","🔗 Copy link"),"copyApk()"):""}${UPD?updBtn(L("এখনই আপডেট করুন","Update now"),"doUpdate()"):""}${k?`<a href="#" style="font-size:13px" onclick="apkDone();return false">${L("নতুন ভার্সন আমার আছে","I already have it")}</a>`:""}</div>`};
 const WAG="https://chat.whatsapp.com/LPTZ5WYIJ0cCA5pRPWPkfu",WAGN=()=>L("হোয়াটসঅ্যাপ কমিউনিটি","WhatsApp community");
+const supN=()=>{try{return +localStorage.getItem("mv_supn")||0}catch(e){return 0}};
+const supOn=()=>{try{return supN()>=3&&Date.now()>=(+localStorage.getItem("mv_suph")||0)}catch(e){return false}};
+function hideSup(d){try{localStorage.setItem("mv_suph",String(Date.now()+d*864e5))}catch(e){}(CUR||menu)()}
+function openSup(){try{localStorage.setItem("mv_suph",String(Date.now()+90*864e5))}catch(e){}supportPage()}
+const supCard=(r)=>!supOn()?"":`<div class="card" style="display:flex;align-items:center;gap:12px;border-color:#e0457b66;background:linear-gradient(135deg,var(--card),rgba(224,69,123,.10))"><span style="font-size:26px">❤️</span><div style="flex:1;min-width:0"><b>${r?L("প্র্যাকটিস কাজে লাগছে?","Is the practice helping?"):L("অ্যাপটা কাজে লাগছে?","Finding the app useful?")}</b><br><small class="viva-note">${L("ফ্রি ও আপডেটেড রাখতে ছোট্ট সাপোর্ট করতে পারেন। একদম ঐচ্ছিক।","A small support helps keep it free and updated. Totally optional.")}</small></div><button class="btn" style="margin:0;width:auto;padding:8px 14px" onclick="openSup()">${L("সাপোর্ট","Support")}</button><button aria-label="close" onclick="hideSup(30)" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
 let WAX=false;try{WAX=localStorage.getItem("mv_wax")==="1"}catch(e){}
 function hideWa(){WAX=true;try{localStorage.setItem("mv_wax","1")}catch(e){}menu()}
 const waCard=()=>WAX?"":`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">💬</span><div style="flex:1"><b>${L("আড্ডা ও আপডেট পেতে","Updates and discussion")}</b><br><small class="viva-note">${L("আমাদের হোয়াটসঅ্যাপ কমিউনিটিতে যোগ দিন","Join our WhatsApp community")}</small></div><a class="btn" style="margin:0;width:auto;display:inline-block;padding:8px 14px" href="${WAG}" target="_blank" rel="noopener">${L("যোগ দিন","Join")}</a><button aria-label="close" onclick="hideWa()" style="border:0;background:none;color:var(--mu);font-size:18px;padding:4px">✕</button></div>`;
@@ -674,7 +679,7 @@ catch(e){show(`<div class="card"><p>${NET()}.</p></div>`,menu)}}
 function drawer(o){const d=$("dr");if(!o){d.style.display="none";return}
 const it=(ic,t,f)=>`<button class="i" onclick="drawer(0);${f}"><span>${ic}</span><span>${t}</span></button>`;
 $("drP").innerHTML=`<div class="h"><b>BAKIR's Mechaverse</b><small>Mechanical Engineering | Power Engineering${APP_V?" · v"+APP_V.slice(0,6):""}</small></div>
-${it("🏠",L("হোম","Home"),"goHome()")}${it("🔄",L("রিফ্রেশ","Refresh"),"doRefresh()")}${UPD?it("🔔",L("আপডেট করুন","Update now"),"doUpdate()"):it("🔎",L("আপডেট আছে কি দেখুন","Check for update"),"chkNow()")}${it("📤",L("অ্যাপ শেয়ার করুন","Share the app"),"doShare()")}${OWN?it("📊",L("ড্যাশবোর্ড (মালিক)","Dashboard (owner)"),"dashPage()"):""}${it("⚠️",L("সমস্যা জানান","Report a Problem"),"reportPage()")}${it("📢",L("আপডেট চ্যানেল","Update channel"),"tgPage()")}${it("📞",L("যোগাযোগ","Contact"),"contactPage()")}${it("ℹ️",L("অ্যাপ সম্পর্কে","About"),"aboutPage()")}${it("🔒",L("গোপনীয়তা নীতি","Privacy Policy"),"privacyPage()")}${it("⎋",L("লগআউট","Log out"),"logout()")}`;
+${it("🏠",L("হোম","Home"),"goHome()")}${it("🔄",L("রিফ্রেশ","Refresh"),"doRefresh()")}${UPD?it("🔔",L("আপডেট করুন","Update now"),"doUpdate()"):it("🔎",L("আপডেট আছে কি দেখুন","Check for update"),"chkNow()")}${it("📤",L("অ্যাপ শেয়ার করুন","Share the app"),"doShare()")}${OWN?it("📊",L("ড্যাশবোর্ড (মালিক)","Dashboard (owner)"),"dashPage()"):""}${it("⚠️",L("সমস্যা জানান","Report a Problem"),"reportPage()")}${it("📢",L("আপডেট চ্যানেল","Update channel"),"tgPage()")}${it("❤️",L("সাপোর্ট করুন","Support us"),"supportPage()")}${it("📞",L("যোগাযোগ","Contact"),"contactPage()")}${it("ℹ️",L("অ্যাপ সম্পর্কে","About"),"aboutPage()")}${it("🔒",L("গোপনীয়তা নীতি","Privacy Policy"),"privacyPage()")}${it("⎋",L("লগআউট","Log out"),"logout()")}`;
 d.style.display="block"}
 function doRefresh(){if(S.running&&!confirm(L("পরীক্ষা চলছে। রিফ্রেশ করলে উত্তর হারিয়ে যাবে। চালিয়ে যাবেন?","An exam is running. Refreshing will lose your answers. Continue?")))return;savePos();location.reload()}
 function shareParts(){const intro=L("BAKIR's Mechaverse — মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং MCQ, ভাইভা ও BCS প্রশ্নব্যাংক।","BAKIR's Mechaverse — Mechanical & Power Engineering MCQs, viva and BCS question bank.");const web=SITE+"welcome.html";const full=intro+"\n\n"+L("🌐 ওয়েবে খুলুন: ","🌐 Open on web: ")+web+"\n"+L("📲 APK ডাউনলোড (অ্যান্ড্রয়েড): ","📲 Download APK (Android): ")+APK_URL+"\n\n"+L("ব্যবহার করতে অ্যাপ খুলে প্রবেশের অনুরোধ পাঠান।","Open the app and request access to start.");return{intro,web,full}}
@@ -701,6 +706,13 @@ function lk(ic,t,sub,h){return`<a class="lk" href="${h}" target="_blank" rel="no
 function contactPage(){CUR=contactPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">📞 ${L("যোগাযোগ","Contact")}</h2><small>${L("প্রশ্ন, পরামর্শ বা সমস্যায় যোগাযোগ করুন","Reach out for questions, suggestions or problems")}</small></div>
 <div class="card">${lk("📢",L("আপডেট চ্যানেল (টেলিগ্রাম)","Update channel (Telegram)"),TGS,TG)}${lk("💬","WhatsApp","01868219227","https://wa.me/"+CT.wa)}${lk("✈️","Telegram","01868219227","https://t.me/+"+CT.wa)}${lk("✉️",L("ইমেইল","Email"),CT.mail,"mailto:"+CT.mail)}${lk("📘","Facebook","sheikhmuhammadbakir.1",CT.fb)}${lk("📸","Instagram","sheikhmuhammadbakir",CT.ig)}</div>
 <div class="card"><button class="btn" style="margin-top:0" onclick="reportPage()">⚠️ ${L("অ্যাপের সমস্যা জানান","Report an app problem")}</button></div>`,menu)}
+const SUP={bkash:"01868219227",nagad:"01868219227",rocket:"01868219227"};
+function supportPage(){CUR=supportPage;POS=["menu"];const n=SUP.bkash;
+show(`<div class="hero"><h2 style="margin:0 0 4px">❤️ ${L("সাপোর্ট করুন","Support us")}</h2><small>${L("সম্পূর্ণ ঐচ্ছিক","Completely optional")}</small></div>
+<div class="card pv"><p>${L("BAKIR's Mechaverse চালু ও উন্নত রাখতে আপনার ছোট সাহায্য অনেক কাজে লাগে। এটা সম্পূর্ণ ঐচ্ছিক, দেওয়া না দেওয়ায় অ্যাপের কিছুই বদলায় না।","Your small help keeps BAKIR's Mechaverse running and improving. It is completely optional and changes nothing in the app.")}</p>
+<p><b>bKash / Nagad / Rocket (Send Money)</b></p></div>
+<div class="card"><div class="lk" onclick="copyText(SUP.bkash,this,L('কপি হয়েছে','Copied'))"><span class="mi">📋</span><span><b>${L("নম্বর কপি করুন","Copy number")}</b><small>${n}</small></span></div></div>
+<div class="card"><small style="color:var(--mu)">${L("ধন্যবাদ! 🙏","Thank you! 🙏")}</small></div>`,menu)}
 function aboutPage(){CUR=aboutPage;POS=["menu"];show(`<div class="hero"><h2 style="margin:0 0 4px">ℹ️ ${L("অ্যাপ সম্পর্কে","About")}</h2><small>BAKIR's Mechaverse</small></div>
 <div class="card pv"><p>${L("BAKIR's Mechaverse মেকানিক্যাল ও পাওয়ার ইঞ্জিনিয়ারিং-এর শিক্ষার্থী ও চাকরিপ্রার্থীদের জন্য একটি অনুশীলনের অ্যাপ।","BAKIR's Mechaverse is a practice app for Mechanical and Power Engineering students and job seekers.")}</p>
 <h4>${L("এতে যা আছে","What's inside")}</h4><ul><li>${L("অধ্যায় ভিত্তিক MCQ, উত্তর ও ব্যাখ্যাসহ","Chapter-wise MCQs with answers and explanations")}</li><li>${L("ভাইভা প্রস্তুতি ও পরের সম্ভাব্য প্রশ্ন","Viva preparation with likely follow-up questions")}</li><li>${L("এককের ধারণা","Concept of Units")}</li><li>${L("BCS প্রশ্নব্যাংক","BCS question bank")}</li><li>${L("সময় ও নম্বর ঠিক করে মডেল টেস্ট","Timed model tests with custom marking")}</li></ul>
@@ -816,7 +828,7 @@ function ans(k){S.a[S.i]=S.a[S.i]==k?-1:k;exam()}
 function reveal(){S.sh[S.i-S.q.length]=true;exam()}
 function rate(v){S.va[S.i-S.q.length]=v;exam()}
 function go(d){S.i+=d;exam()}
-function finish(){CUR=finish;POS=["menu"];clearInterval(S.t);S.running=false;let c=0,w=0;S.q.forEach((x,i)=>{if(S.a[i]<0)return;S.a[i]==x[3]?c++:w++});
+function finish(){try{localStorage.setItem("mv_supn",String(supN()+1))}catch(e){}CUR=finish;POS=["menu"];clearInterval(S.t);S.running=false;let c=0,w=0;S.q.forEach((x,i)=>{if(S.a[i]<0)return;S.a[i]==x[3]?c++:w++});
 const sc=Math.round((c*S.mk-w*S.ng)*100)/100,vy=S.va.filter(v=>v==1).length,vn=S.va.filter(v=>v==0).length;
 const tot=S.q.length*S.mk,att=c+w,acc=att?Math.round(c/att*1000)/10:0,pt=S.q.length?Math.round(c/S.q.length*1000)/10:0,cm=c*S.mk,wm=Math.round(w*S.ng*100)/100;
 show((S.q.length?`<div class="card"><div class="viva-note" style="text-align:center">${L("আপনার মোট নম্বর","Your total score")}</div><div class="big">${bn(sc)} / ${bn(tot)}</div>
@@ -824,7 +836,7 @@ show((S.q.length?`<div class="card"><div class="viva-note" style="text-align:cen
 <div class="st"><div>${L("উত্তর দেওয়া প্রশ্নের মধ্যে সঠিক","Correct of attempted")}<br><b>${bn(acc)}%</b></div><div>${L("মোট প্রশ্নের মধ্যে সঠিক","Correct of all questions")}<br><b>${bn(pt)}%</b></div></div>
 <div class="st"><div>✅ ${L("সঠিক","Correct")}<br><b>${bn(c)}</b></div><div>❌ ${L("ভুল","Wrong")}<br><b>${bn(w)}</b></div><div>⏭ ${L("বাদ","Skipped")}<br><b>${bn(S.q.length-c-w)}</b></div></div></div>`:"")
 +(S.vv.length?`<div class="card"><b>🎤 ${L("ভাইভা স্ব-মূল্যায়ন","Viva self-assessment")}</b><div class="st"><div>✅ ${L("পেরেছি","Knew it")}<br><b>${bn(vy)}</b></div><div>❌ ${L("পারিনি","Didn't")}<br><b>${bn(vn)}</b></div><div>⏭ ${L("দেখিনি","Not rated")}<br><b>${bn(S.vv.length-vy-vn)}</b></div></div></div>`:"")
-+S.q.map((x,i)=>book(x,i,S.a[i])).join("")
++supCard(1)+S.q.map((x,i)=>book(x,i,S.a[i])).join("")
 +(S.vv.length?`<h3>${L("ভাইভা প্রশ্নের উত্তর","Viva answers")}</h3>`+S.vv.map((x,j)=>`<div class="viva-item card"><details><summary>${bn(j+1)}. ${mx(x.q)} ${S.va[j]==1?"✅":S.va[j]==0?"❌":""}</summary><div class="viva-answer">${mx(x.a)}</div>${vfu(x.f,1)}</details></div>`).join(""):"")
 +`<button class="btn" onclick="examSetup()">${L("নতুন পরীক্ষা","New exam")}</button>`,menu)}
 function book(x,i,u){return`<div class="card"><b>${bn(i+1)}. ${mx(x[1],1)}</b>${x[2].map((o,k)=>`<div class="opt ${k==x[3]?"ok":k==u?"no":""}">${OL()[k]}. ${mx(o,1)}${k==x[3]?" ✓":k==u?" ✗":""}</div>`).join("")}${x[4]?`<div class="exp">💡 ${mx(x[4],1)}</div>`:""}</div>`}
