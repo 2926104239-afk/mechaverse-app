@@ -418,8 +418,8 @@ const HSA={eng:"english ইংরেজি ইংলিশ grammar ব্যা�
 function hsFilter(v){v=HSN(v);let vis=0;document.querySelectorAll("#home .sj:not(.soon)").forEach(d=>{let any=!v;const sm=v&&HSN(d.querySelector("summary").textContent+" "+(d.dataset.k||"")).includes(v);d.querySelectorAll(".tp").forEach(r=>{const m=!v||sm||HSN(r.textContent).includes(v);r.style.display=m?"":"none";if(m&&v)any=true});if(sm)any=true;d.style.display=any?"":"none";if(v)d.open=any;if(any)vis++});const e=$("hsE");if(e)e.style.display=v&&!vis?"block":"none"}
 function CG(){const tn={nd:L("নন-ডিপার্টমেন্ট","Non-Dept"),dp:L("ডিপার্টমেন্ট","Dept"),vv:L("ভাইভা","Viva"),ex:L("এক্সাম","Exam"),jb:L("চাকরি","Jobs")},sn={mcq:"MCQ",bcs:"BCS",pre:L("প্রিলি","Prelim"),vexam:L("ভাইভা পরীক্ষা","Viva exam"),unit:L("এককের ধারণা","Units"),fm:L("বেসিক নোটস","Basic notes")};
 let t=TAB,done=false;try{done=localStorage.getItem("mv_goal")===new Date().toDateString()}catch(e){}
-const s=t&&SUBS[t]||"",ok=t&&tn[t],lab=ok?tn[t]+(s?" · "+(sn[s]||s):""):L("এখনো শুরু করেননি","Not started yet"),go=ok?`openTab('${t}'${s?`,'${s}'`:""})`:"openTab('nd','bcs')";
-return `<div class="cg"><div class="cc"><b>↻ ${L("চালিয়ে যান","Continue Learning")}</b><p>${lab}</p><button class="cb" style="--a:#0ea5e9;--b:#38bdf8" data-go="${go}" onclick="tap(this)">${L("চালিয়ে যান","Continue")} →</button></div><div class="cc"><b>◎ ${L("আজকের লক্ষ্য","Today's Goal")}</b><p>${done?L("✅ আজকের লক্ষ্য পূরণ! স্ট্রিক চলছে 🔥","✅ Goal done today! Streak going 🔥"):L("আজ অন্তত একটি প্র্যাকটিস সেশন বা মক টেস্ট দিন।","Do at least one practice session or mock test today.")}</p><button class="cb" style="--a:#14b8a6;--b:#2dd4bf" data-go="openTab('ex','pre')" onclick="tap(this)">${L("শুরু করুন","Start practice")} →</button></div></div>`}
+const s=t&&SUBS[t]||"",ok=t&&tn[t],lab=ok?tn[t]+(s?" · "+(sn[s]||s):""):L("এখনো শুরু করেননি","Not started yet"),go="resumeLast()",last=lastGet();
+return `<div class="cg"><div class="cc"><b>↻ ${L("চালিয়ে যান","Continue Learning")}</b><p>${last&&last.title?last.title.replace(/</g,"&lt;"):lab}</p><button class="cb" style="--a:#0ea5e9;--b:#38bdf8" data-go="${go}" onclick="tap(this)">${L("চালিয়ে যান","Continue")} →</button></div><div class="cc"><b>◎ ${L("আজকের লক্ষ্য","Today's Goal")}</b><p>${done?L("✅ আজকের লক্ষ্য পূরণ! স্ট্রিক চলছে 🔥","✅ Goal done today! Streak going 🔥"):L("আজ অন্তত একটি প্র্যাকটিস সেশন বা মক টেস্ট দিন।","Do at least one practice session or mock test today.")}</p><button class="cb" style="--a:#14b8a6;--b:#2dd4bf" data-go="openTab('ex','pre')" onclick="tap(this)">${L("শুরু করুন","Start practice")} →</button></div></div>`}
 const TCOL=["#2563eb,#38bdf8","#16a34a,#4ade80","#f97316,#fbbf24","#7c3aed,#a78bfa","#0891b2,#2dd4bf","#db2777,#f472b6"];
 function tile(o,i){const c=TCOL[i%6].split(","),k=((o.al||"")+" "+o.t+" "+(o.topics||[]).concat(o.notes||[]).map(x=>x.t).join(" ")).replace(/"/g,"&quot;");
 return `<button class="tl" data-k="${k}" data-go="${o.go}" style="--a:${c[0]};--b:${c[1]};--d:${i*60}ms" onclick="tap(this)"><span class="ti2">${o.ic}</span><span><b>${o.t}</b><small>${bn(o.cnt)} ${o.unit}</small></span><i>›</i></button>`}
@@ -957,6 +957,41 @@ window.addEventListener("focus",enforceExpiry);document.addEventListener("visibi
 function savePos(){try{if(POS&&!S.running)store.set("mv_pos",JSON.stringify({p:POS,y:window.scrollY,t:Date.now()}))}catch(e){}}
 function restorePos(){try{const o=JSON.parse(store.get("mv_pos")||"null");store.del("mv_pos");if(!o||!o.p||Date.now()-o.t>1800000)return false;const fn={menu,study,readCh,vivaHome,examSetup,units,readUnit,bcsHome}[o.p[0]];if(!fn)return false;fn(o.p[1]);setTimeout(()=>window.scrollTo(0,o.y||0),60);return true}catch(e){return false}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)savePos()});window.addEventListener("pagehide",savePos);
+/* ---- Continue Learning: ঠিক পড়ার জায়গায় ফেরা ---- */
+let RESUMING=false,lastTimer=0;
+function lastGet(){try{return JSON.parse(store.get("mv_last")||"null")}catch(e){return null}}
+function saveLast(){try{
+ if(RESUMING||HOME||S.running||!POS)return;
+ const rd=POS[0]==="readCh"||POS[0]==="readUnit";
+ if(!rd&&!(CUR===menu&&["nd","dp","vv"].includes(TAB)))return;
+ const y=Math.round(window.scrollY),bs=TAB==="nd"&&SUBS.nd==="bcs";
+ /* শুধু তালিকা খুলে দেখলে আগের পড়ার জায়গা মুছবে না */
+ if(!rd&&y<150&&!(bs&&BS.page>0))return;
+ const h=document.querySelector("#app h2,#app h3");
+ store.set("mv_last",JSON.stringify({p:POS,tab:TAB,subs:SUBS,y:y,title:rd&&h?h.textContent.trim().slice(0,50):"",
+  bs:bs?{sec:BS.sec,q:BS.q,mode:BS.mode,page:BS.page,ans:BS.ans}:null,ss:POS[0]==="readCh"?SS:null}));
+}catch(e){}}
+function resumeLast(){
+ const o=lastGet();
+ if(!o)return TAB?openTab(TAB,SUBS[TAB]):openTab("nd","bcs");
+ RESUMING=true;HOME=false;TAB=o.tab;Object.assign(SUBS,o.subs);
+ if(o.bs)Object.assign(BS,o.bs);
+ if(o.ss)SS=o.ss;
+ if(o.p[0]==="readCh")readCh(o.p[1]);else if(o.p[0]==="readUnit")readUnit(o.p[1]);else menu();
+ let n=0,stop=false;const halt=()=>{stop=true};
+ ["touchstart","wheel"].forEach(e=>addEventListener(e,halt,{once:true,passive:true}));
+ (function seek(){
+  if(o.bs&&n<20&&$("bqList")&&BS.page!==o.bs.page&&BCS.length){Object.assign(BS,o.bs);bcsRender(true)}
+  if(!stop)window.scrollTo(0,o.y);
+  if(!stop&&++n<30&&(n<4||Math.abs(window.scrollY-o.y)>2))setTimeout(seek,150);
+  else{RESUMING=false;saveLast()}
+ })();
+}
+addEventListener("scroll",()=>{clearTimeout(lastTimer);lastTimer=setTimeout(saveLast,300)},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveLast()});
+addEventListener("pagehide",saveLast);
+addEventListener("click",()=>{saveLast();setTimeout(saveLast,500)},true);
+
 /* প্রতিষ্ঠানভিত্তিক মডেল টেস্ট। নম্বর/সময় বদলাতে শুধু PREP বদলান। est:1 = আনুমানিক, w:1 = লিখিত (MCQ নয়), ng না দিলে ব্যবহারকারীর সেটিং চলে। */
 const PG={bu:["🏗️ বুয়েট প্যাটার্ন","BUET pattern"],bp:["🏛️ BPSC প্যাটার্ন","BPSC pattern"],nt:["🎓 NTRCA প্যাটার্ন","NTRCA pattern"],ot:["🧩 অন্যান্য","Others"]};
 const SG={dp:["ডিপার্টমেন্ট","Department",["dept"]],bn:["বাংলা","Bangla",["bn1","bn2"]],en:["ইংরেজি","English",["eng"]],gk:["সাধারণ জ্ঞান","GK",["gk_bd","gk_int"]],mt:["গণিত","Math",["math"]],ma:["গণিত ও মানসিক দক্ষতা","Math & mental ability",["math"]],pw:["পাওয়ার সেক্টর","Power sector",["dept"]],ic:["সাধারণ জ্ঞান ও আইসিটি","GK & ICT",["gk_bd","gk_int"]]};
