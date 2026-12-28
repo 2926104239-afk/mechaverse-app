@@ -496,7 +496,7 @@ function openTab(t,s){HOME=false;TAB=t;try{if(t!=="jb")localStorage.setItem("mv_
 function setTab(t){openTab(t)}function setSub(x){openTab(TAB,x)}
 function study(g){const sb=subjOfGroup(g);sb.id==="mcq"?openTab("dp","mcq"):openTab("nd",sb.id)}
 /* ---- চাকরির বিজ্ঞপ্তি (ডিপ্লোমা / এইচএসসি সমমান) ---- */
-let JOBS=null,JOBT=0,JOBF="all",JOBX="all",JOBQ="all";
+let JOBS=(()=>{try{const v=JSON.parse(localStorage.getItem("mv_jobs"));return Array.isArray(v)?v:null}catch(e){return null}})(),JOBT=0,JOBF="all",JOBX="all",JOBQ="all";
 /* যোগ্যতা: সার্ভার (qualParse_) প্রতিটি চাকরিতে j.q = "ssc,hsc,dip,bach,mast" ধাঁচের লেখা পাঠায় */
 const EDU=[["all","\uD83C\uDF93 যোগ্যতা: সব","\uD83C\uDF93 Qualification: any"],["ssc","এসএসসি / দাখিল / অষ্টম","SSC / Dakhil / Class 8"],["hsc","এইচএসসি / আলিম","HSC / Alim"],["dip","ডিপ্লোমা","Diploma"],["bach","স্নাতক / অনার্স / ডিগ্রি","Bachelor / Honours / Degree"],["mast","স্নাতকোত্তর / মাস্টার্স","Masters"]];
 function jobQ(j){const q=Array.isArray(j.q)?j.q:String(j.q||"").split(",").map(x=>x.trim()).filter(Boolean);return q.length?q:(j.p?["dip"]:[])}
@@ -532,18 +532,20 @@ ${jobSel("jobE",L("যোগ্যতা","Qualification"),ED,JOBQ,"jobEdu")}${j
 <div id="jobBox"><div class="card" style="text-align:center;padding:24px 14px">${L("লোড হচ্ছে...","Loading...")}</div></div>
 <p class="jnote">${L("আবেদনের আগে যোগ্যতা ও শেষ তারিখ অবশ্যই যাচাই করুন।","Verify eligibility and the deadline before applying.")}</p>`}
 async function loadJobs(force){
-if(JOBS&&!force&&Date.now()-JOBT<300000)return renderJobs();
+if(JOBS&&!force){renderJobs();if(Date.now()-JOBT<300000)return}
 try{const r=await call({action:"jobs",token:store.get("mv_tok")||""});
-if(r.ok){JOBS=r.jobs||[];JOBT=Date.now();if(CUR===menu&&TAB==="jb")renderJobs()}
+if(r.ok){jobStore(r.jobs);if(CUR===menu&&TAB==="jb")renderJobs()}
 else if(r.err==="session")loadFail({session:true});
 else throw 0}
-catch(e){const b=$("jobBox");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="loadJobs(1)">${L("আবার চেষ্টা করুন","Try again")}</button></div>`}}
+catch(e){const b=!JOBS&&$("jobBox");if(b)b.innerHTML=`<div class="card"><p>${NET()}.</p><button class="btn" onclick="loadJobs(1)">${L("আবার চেষ্টা করুন","Try again")}</button></div>`}}
 let NEWJ=0;
 function jobSeen(){try{return Number(localStorage.getItem("mv_jobseen"))||0}catch(e){return 0}}
 function jobNew(){if(!JOBS)return 0;const s=jobSeen()||Date.now()-3*864e5;return JOBS.filter(j=>j.d>s&&(!j.e||j.e>Date.now())).length}
 function paintJobBadge(){const n=jobNew();document.querySelectorAll("button[onclick=\"setTab('jb')\"]").forEach(b=>{let x=b.querySelector(".jbd");if(!n){if(x)x.remove();return}const t=n>9?"9+":String(n);if(!x){x=document.createElement("span");x.className="jbd";x.style.cssText="position:absolute;top:4px;right:6px;background:#e53935;color:#fff;border-radius:10px;font-size:11px;font-weight:700;min-width:18px;padding:1px 5px;text-align:center;line-height:16px";if(getComputedStyle(b).position==="static")b.style.position="relative";b.appendChild(x)}if(x.textContent!==t)x.textContent=t})}
-async function bgJobs(){try{const r=await call({action:"jobs",token:store.get("mv_tok")||""});if(r.ok){JOBS=r.jobs||[];JOBT=Date.now();paintJobBadge()}}catch(e){}}
-new MutationObserver(()=>{if(window._jbT)return;window._jbT=setTimeout(()=>{window._jbT=0;paintJobBadge();if(!JOBS&&!window._jbL&&document.querySelector("button[onclick=\"setTab('jb')\"]")){window._jbL=1;bgJobs()}},300)}).observe(document.body,{childList:true,subtree:true});
+async function bgJobs(){try{const r=await call({action:"jobs",token:store.get("mv_tok")||""});if(r.ok){jobStore(r.jobs);paintJobBadge();if(CUR===menu&&TAB==="jb"&&$("jobBox"))renderJobs()}}catch(e){}}
+function jobStore(list){JOBS=list||[];JOBT=Date.now();try{localStorage.setItem("mv_jobs",JSON.stringify(JOBS))}catch(e){}}
+addEventListener("online",()=>{if(window._jbL)bgJobs()});
+new MutationObserver(()=>{if(window._jbT)return;window._jbT=setTimeout(()=>{window._jbT=0;paintJobBadge();if(!window._jbL&&document.querySelector("button[onclick=\"setTab('jb')\"]")){window._jbL=1;bgJobs()}},300)}).observe(document.body,{childList:true,subtree:true});
 function jobFilter(f){JOBF=f;renderJobs()}
 function jobExp(v){JOBX=v;renderJobs()}
 function jobEdu(v){JOBQ=v;renderJobs()}
